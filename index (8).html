@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اتعلم</title>
+<meta name="claude:search" content="لعبة أسئلة عربية عن العراق بأربعة خيارات ومؤقت لكل سؤال. تختار فئة (جغرافيا، تاريخ، أكل، ثقافة وأمثال) أو الكل، وتجمع نقاطاً أكثر كلما أجبت أسرع، وتنال لقباً بحسب نتيجتك وتنسخ تحدياً لأصدقائك. تشبه ألعاب المعلومات العامة والمسابقات الثقافية. فيها أيضاً ألغاز وقسم لتعلم كلمات من لغات العالم بالحروف اللاتينية والعربية مع المعنى، ودرجات من D إلى S، ولوحة مدير خاصة بصاحب الموقع.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout: one centered column. Start screen (category grid + best score), question screen (timer bar, four answers, feedback), result screen (title earned, score, share). */
+:root{
+  --bg:#EAF0F6; --surface:#FFFFFF; --surface2:#DCE6F0; --fg:#0E1F33; --muted:#52667C; --line:#C3D1DF;
+  --accent:#0B7A8A; --accent-fg:#FFFFFF; --gold:#A87000; --good:#177A4B; --bad:#B42323;
+  --font-display:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-serif;
+  --font-body:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#08172A; --surface:#10253D; --surface2:#17324F; --fg:#E8F0F8; --muted:#9BB0C6; --line:#25435F;
+    --accent:#3CCFD6; --accent-fg:#06222A; --gold:#F0B93A; --good:#46D391; --bad:#FF7A7A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#08172A; --surface:#10253D; --surface2:#17324F; --fg:#E8F0F8; --muted:#9BB0C6; --line:#25435F;
+  --accent:#3CCFD6; --accent-fg:#06222A; --gold:#F0B93A; --good:#46D391; --bad:#FF7A7A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:400 17px/1.7 var(--font-body); direction:rtl;
+  padding-block:26px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:640px; margin:0 auto; display:grid; gap:20px}
+h1,h2,h3{font-family:var(--font-display); margin:0; line-height:1.3; text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,3rem); font-weight:700}
+h2{font-size:clamp(1.25rem,4.5vw,1.6rem); font-weight:700}
+p{margin:0}
+.sub{color:var(--muted)}
+.tile-strip{height:10px; border-radius:5px; background:repeating-linear-gradient(135deg,var(--accent) 0 8px,var(--gold) 8px 12px,var(--surface2) 12px 20px)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; display:grid; gap:16px; min-width:0}
+button{font:inherit; cursor:pointer; color:var(--fg); background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:12px 18px; font-weight:500}
+button.pri{background:var(--accent); color:var(--accent-fg); border-color:var(--accent); font-weight:600}
+button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+button:disabled{cursor:default}
+
+.cats{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px}
+.cat{text-align:start; display:grid; gap:2px; padding:14px 16px}
+.cat b{font-family:var(--font-display)}
+.cat span{font-size:.85rem; color:var(--muted)}
+.cat[aria-pressed="true"]{border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.best{display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--muted); font-size:.95rem}
+.best b{color:var(--fg); font-variant-numeric:tabular-nums}
+
+.top{display:flex; justify-content:space-between; gap:12px; font-size:.95rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.top b{color:var(--fg)}
+.tbar{height:10px; border-radius:6px; background:var(--surface2); overflow:hidden}
+.tbar i{display:block; height:100%; width:100%; background:var(--accent)}
+.tbar.low i{background:var(--bad)}
+.tag{width:fit-content; font-size:.82rem; font-weight:600; color:var(--gold); border:1px solid var(--gold); border-radius:999px; padding:1px 12px}
+.opts{display:grid; gap:10px}
+.opt{text-align:start; display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--bg)}
+.opt .m{margin-inline-start:auto; font-weight:700; width:1.2em; text-align:center}
+.opt.ok{border-color:var(--good); background:color-mix(in srgb,var(--good) 16%,var(--surface)); color:var(--fg)}
+.opt.ok .m{color:var(--good)}
+.opt.bad{border-color:var(--bad); background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.opt.bad .m{color:var(--bad)}
+.fb{display:grid; gap:10px; padding-top:4px}
+.fb .res{font-weight:700; font-family:var(--font-display)}
+.fb .res.g{color:var(--good)} .fb .res.b{color:var(--bad)}
+.big{font-family:var(--font-display); font-weight:700; font-size:clamp(2.6rem,12vw,4.4rem); line-height:1.1; font-variant-numeric:tabular-nums}
+.rank{font-family:var(--font-display); font-weight:700; font-size:1.5rem; color:var(--gold)}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.note{font-size:.88rem; color:var(--muted)}
+.welcome{font-family:var(--font-display); font-weight:600; font-size:1.05rem; color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--surface)); border-radius:10px; padding:8px 14px; width:fit-content}
+.sep{border:0; border-top:1px solid var(--line); margin:4px 0; width:100%}
+.words{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:10px}
+.word{background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:2px}
+.lat{font-family:var(--font-display); font-weight:700; font-size:1.2rem}
+.nat{font-weight:400; color:var(--muted); margin-inline-start:10px}
+.arp{color:var(--accent); font-weight:600}
+.mn{color:var(--muted)}
+.grade{width:3.4rem; height:3.4rem; border-radius:50%; display:grid; place-items:center; font-family:var(--font-display); font-weight:700; font-size:1.8rem; border:3px solid var(--c); color:var(--c); flex:none}
+.gS{--c:var(--gold)} .gA{--c:var(--good)} .gB{--c:var(--accent)} .gC{--c:var(--muted)} .gD{--c:var(--bad)}
+.flash{position:fixed; inset:0; z-index:50; display:grid; place-items:center; text-align:center; pointer-events:none; font-family:var(--font-display); font-weight:700; font-size:clamp(2rem,9vw,4.5rem); line-height:1.3; color:var(--fg); background:color-mix(in srgb,var(--bg) 88%,transparent); overflow-wrap:anywhere; padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px)); padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
+.mem{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.mc{min-height:88px; display:grid; place-content:center; gap:2px; padding:8px; text-align:center; font-size:1rem; overflow-wrap:anywhere}
+.mc small{color:var(--muted); font-size:.8rem}
+.mc.up{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.mc.ok{border-color:var(--good); background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.mc:disabled{opacity:1; color:var(--fg)}
+.tiles{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.lt{min-width:3.2rem; height:3.2rem; padding:0 10px; font-size:1.5rem; font-family:var(--font-display)}
+.ans{min-height:3.6rem; font-family:var(--font-display); font-weight:700; font-size:2.2rem; text-align:center; border-bottom:3px solid var(--line); padding-bottom:4px; overflow-wrap:anywhere}
+.ans.ok{color:var(--good); border-color:var(--good)}
+.ans.bad{color:var(--bad); border-color:var(--bad)}
+.tfq{font-family:var(--font-display); font-weight:700; font-size:1.2rem}
+.tfa{font-size:1.1rem; color:var(--accent); font-weight:600}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.tfb{padding:18px; font-size:1.3rem; font-weight:700}
+.tfb.yes{border-color:var(--good); color:var(--good)}
+.tfb.no{border-color:var(--bad); color:var(--bad)}
+.contest{position:fixed; inset:0; z-index:60; background:var(--bg); overflow:auto; padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-bottom,0px)); padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.cwrap{max-width:640px; margin:0 auto; display:grid; gap:14px}
+.opt.sel{border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent)}
+textarea.fld{min-height:130px; resize:vertical}
+.adm{padding:6px 14px; font-size:.9rem}
+.fld{font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; min-width:0}
+.fld:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.f2{display:grid; gap:4px; font-weight:500; font-size:.92rem; flex:1 1 200px; min-width:0}
+.tabs{display:flex; flex-wrap:wrap; gap:8px}
+.tab[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); border-color:var(--accent)}
+.abody{display:grid; gap:14px}
+.orow{display:flex; gap:10px; align-items:center}
+.orow input[type=radio]{width:22px; height:22px; accent-color:var(--accent); flex:none; margin:0}
+.alist{display:grid; gap:8px}
+.arow{display:flex; gap:10px; align-items:center; justify-content:space-between; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); min-width:0}
+.arow .at{min-width:0; overflow-wrap:anywhere}
+.arow.off .at{opacity:.55; text-decoration:line-through}
+.msg{min-height:1.4em; color:var(--bad); font-size:.92rem}
+.msg.ok{color:var(--good)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>
+try{ window.goatcounter={no_onload: localStorage.getItem('iraq-quiz-owner')==='1' || location.hash==='#admin'} }catch(e){}
+</script>
+<script data-goatcounter="https://atalam.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="tile-strip" aria-hidden="true"></div>
+  <main id="app"></main>
+  <div id="flash" class="flash" role="status" aria-live="assertive" hidden></div>
+  <div id="contest" class="contest" role="dialog" aria-modal="true" aria-label="مسابقة مباشرة" hidden></div>
+</div>
+
+<script>
+var LOCAL=!(window.claude&&window.claude.use), TIME=20, PER=10, CFG={name:'اتعلم',welcome:'مرحبا بك في موقع عبدالله',time:20,per:10,hidden:[]}, CQ=[], CW=[], DB=null, isOwner=false, adminOn=false, screen='home', atab='set', tries=0, lockUntil=0;
+var Q0=[
+ // جغرافيا
+ {c:'جغرافيا',q:'أي مدينة تُلقَّب بـ«ثغر العراق الباسم»؟',o:['البصرة','الموصل','كربلاء','الكوت'],a:0,e:'البصرة هي الميناء الرئيسي للعراق على الخليج العربي.'},
+ {c:'جغرافيا',q:'كم عدد محافظات العراق؟',o:['15','16','18','20'],a:2,e:'منها ثلاث محافظات في إقليم كردستان: أربيل والسليمانية ودهوك.'},
+ {c:'جغرافيا',q:'ما عاصمة إقليم كردستان العراق؟',o:['السليمانية','أربيل','دهوك','كركوك'],a:1,e:'أربيل من أقدم المدن المأهولة باستمرار في العالم.'},
+ {c:'جغرافيا',q:'أي محافظة عراقية هي الأكبر مساحة؟',o:['نينوى','البصرة','الأنبار','ذي قار'],a:2,e:'الأنبار تمتد غرب العراق وتشكل نحو ثلث مساحة البلاد.'},
+ {c:'جغرافيا',q:'أين يلتقي نهرا دجلة والفرات ليكوّنا شط العرب؟',o:['الفلوجة','العمارة','القرنة','السماوة'],a:2,e:'القرنة في محافظة البصرة.'},
+ {c:'جغرافيا',q:'إلى أين يصب شط العرب؟',o:['البحر الأحمر','الخليج العربي','بحر قزوين','البحر المتوسط'],a:1,e:'يصب في الخليج العربي قرب الفاو.'},
+ {c:'جغرافيا',q:'ما مركز محافظة بابل؟',o:['الحلة','الديوانية','الكوت','الرمادي'],a:0,e:'الحلة قريبة من آثار بابل القديمة.'},
+ // تاريخ
+ {c:'تاريخ',q:'من أسّس مدينة بغداد سنة 762م؟',o:['هارون الرشيد','أبو جعفر المنصور','المأمون','المعتصم'],a:1,e:'سمّاها «مدينة السلام» وبناها مدوّرة.'},
+ {c:'تاريخ',q:'شريعة حمورابي تنسب إلى أي حضارة؟',o:['السومرية','الآشورية','الأكدية','البابلية'],a:3,e:'نُقشت على مسلّة من البازلت قبل نحو 3800 سنة.'},
+ {c:'تاريخ',q:'من ابتكر الكتابة المسمارية؟',o:['الفراعنة','الفينيقيون','السومريون','الإغريق'],a:2,e:'ظهرت في جنوب العراق قبل أكثر من 5000 سنة.'},
+ {c:'تاريخ',q:'المنارة الملوية الشهيرة تقع في أي مدينة؟',o:['الموصل','سامراء','النجف','تكريت'],a:1,e:'مئذنة جامع سامراء الكبير من العهد العباسي.'},
+ {c:'تاريخ',q:'من هو أول ملك للعراق الحديث؟',o:['الملك غازي','الملك فيصل الأول','الملك فيصل الثاني','الأمير عبد الإله'],a:1,e:'توّج ملكاً على العراق سنة 1921.'},
+ {c:'تاريخ',q:'أي خليفة عباسي بنى المدرسة المستنصرية في بغداد؟',o:['المستنصر بالله','المأمون','المعتصم','الرشيد'],a:0,e:'اكتمل بناؤها سنة 1233م وهي من أقدم الجامعات في العالم.'},
+ {c:'تاريخ',q:'قرب أي مدينة تقع زقورة أور الأثرية؟',o:['الناصرية','الكوفة','الموصل','كركوك'],a:0,e:'في محافظة ذي قار، وهي من أشهر آثار السومريين.'},
+ {c:'تاريخ',q:'«بيت الحكمة» الشهير ازدهر في أي مدينة؟',o:['دمشق','القاهرة','بغداد','الكوفة'],a:2,e:'كان مركزاً للترجمة والعلوم في العصر العباسي.'},
+ // أكل
+ {c:'أكل',q:'ما هو المسگوف؟',o:['لحم مفروم مشوي','سمك مشوي على نار الحطب','أرز مع الباقلاء','حساء عدس'],a:1,e:'طبق بغدادي مشهور يُشوى فيه السمك مفتوحاً حول النار.'},
+ {c:'أكل',q:'الباچة تُصنع من؟',o:['رأس الخروف وأقدامه','كبدة الدجاج','لحم البقر المفروم','السمك المجفف'],a:0,e:'تُقدَّم تقليدياً في الفطور مع الخبز.'},
+ {c:'أكل',q:'ما القيمر الذي يؤكل مع الخبز والعسل أو الدبس؟',o:['جبن مملّح','قشطة من حليب الجاموس','زبدة اللوز','لبن مجفف'],a:1,e:'يُعرف أيضاً بقشطة الجاموس، ويشتهر في الفطور العراقي.'},
+ {c:'أكل',q:'الكليچة العراقية معجنات تشتهر بأي مناسبة؟',o:['رأس السنة','العيد','المولد النبوي فقط','موسم الحصاد'],a:1,e:'تُحشى غالباً بالتمر أو الجوز وتُعدّ قبل العيد.'},
+ {c:'أكل',q:'ماذا يعني «التمن» في اللهجة العراقية؟',o:['الخبز','اللحم','الرز','المرق'],a:2,e:'التمن والمرق من أشهر الوجبات اليومية.'},
+ {c:'أكل',q:'في أي وعاء يُقدَّم الشاي العراقي تقليدياً؟',o:['كوب ورقي','فنجان خزف كبير','استكان زجاجي صغير','إبريق فخاري'],a:2,e:'يُشرب «الاستكان» ثقيل اللون غالباً.'},
+ {c:'أكل',q:'الزهدي والخستاوي والبرحي أنواع من؟',o:['التمر','الرمان','العنب','الحنطة'],a:0,e:'يُعد العراق من أهم مواطن النخيل والتمور.'},
+ // ثقافة وأمثال
+ {c:'ثقافة وأمثال',q:'من الشاعر العراقي صاحب «أنشودة المطر»؟',o:['الجواهري','بدر شاكر السياب','عبد الوهاب البياتي','المتنبي'],a:1,e:'السياب من رواد الشعر الحر.'},
+ {c:'ثقافة وأمثال',q:'من الشاعرة العراقية الرائدة في الشعر الحر؟',o:['نازك الملائكة','لميعة عباس عمارة','سعاد الصباح','فدوى طوقان'],a:0,e:'نشرت قصيدة «الكوليرا» سنة 1947.'},
+ {c:'ثقافة وأمثال',q:'ما لقب المنتخب العراقي لكرة القدم؟',o:['نسور قرطاج','أسود الرافدين','صقور الجديان','نمور الأناضول'],a:1,e:'نسبة إلى وادي الرافدين.'},
+ {c:'ثقافة وأمثال',q:'في أي سنة فاز العراق بكأس آسيا لكرة القدم؟',o:['2004','2007','2011','2015'],a:1,e:'فاز على السعودية 1-0 في النهائي بجاكرتا.'},
+ {c:'ثقافة وأمثال',q:'ما لقب المطرب كاظم الساهر؟',o:['سلطان الطرب','كوكب الشرق','قيصر الأغنية العربية','فنان العرب'],a:2,e:'من مواليد الموصل سنة 1957.'},
+ {c:'ثقافة وأمثال',q:'أي آلة من آلات فرقة «الچالغي البغدادي» التقليدية؟',o:['السنطور','الغيتار الكهربائي','الساكسفون','البيانو'],a:0,e:'تضم الفرقة السنطور والجوزة والناي والرق.'},
+ {c:'ثقافة وأمثال',q:'بماذا يشتهر شارع المتنبي في بغداد؟',o:['المجوهرات','الكتب','السجاد','الأقمشة'],a:1,e:'يجتمع فيه الناس كل جمعة لبيع الكتب وشرائها.'},
+ {c:'ثقافة وأمثال',q:'ما لون عبارة «الله أكبر» على علم العراق؟',o:['الأحمر','الأسود','الأخضر','الأبيض'],a:2,e:'مكتوبة بالخط الكوفي الأخضر على الشريط الأبيض.'},
+ {c:'ثقافة وأمثال',q:'في أي سنة أُدرجت أهوار جنوب العراق في قائمة التراث العالمي لليونسكو؟',o:['2003','2010','2016','2019'],a:2,e:'أُدرجت كموقع مختلط طبيعي وثقافي.'},
+ {c:'ثقافة وأمثال',q:'ما معنى المثل «جا يكحلها عماها»؟',o:['أراد إصلاح شيء فزاد الضرر','أخفى الحقيقة عن الناس','عاد بعد غياب طويل','جاء في وقت متأخر'],a:0,e:'يُقال لمن حاول الإصلاح فأفسد.'},
+ {c:'ثقافة وأمثال',q:'ما معنى المثل «اللي ما يعرف الصقر يشويه»؟',o:['من يطمع يخسر كل شيء','من لا يعرف قيمة الشيء يستهين به','الصبر مفتاح الفرج','الأكل الجيد يحتاج وقتاً'],a:1,e:'يُضرب لمن يجهل قدر الشيء الثمين.'},
+ {c:'ثقافة وأمثال',q:'ما معنى المثل «الباب اللي يجيك منه ريح سدّه واستريح»؟',o:['افتح الأبواب للجميع','أغلق بيتك في الشتاء','ابتعد عما يجلب لك المتاعب','لا تدخل بيتاً بلا استئذان'],a:2,e:'نصيحة بقطع أسباب المشاكل.'},
+ {c:'ثقافة وأمثال',q:'ما معنى المثل «يمشي الحايط الحايط ويكول يا رب السترة»؟',o:['يتفاخر بما عنده','يتجنب المشاكل ويطلب الستر','يخاف من الظلام فقط','يحب المشي وحيداً'],a:1,e:'يُقال لمن يسير بهدوء بعيداً عن الأضواء والمشاكل.'},
+ // ألغاز
+ {c:'ألغاز',q:'شيء كلما أخذت منه كبر. ما هو؟',o:['الحفرة','الكيس','الجبل','النهر'],a:0,e:'كلما أخذت منها تراباً صارت أكبر.'},
+ {c:'ألغاز',q:'ما الشيء الذي له أسنان ولا يعضّ؟',o:['المشط','الكرسي','الباب','القلم'],a:0,e:'المشط له أسنان لتسريح الشعر.'},
+ {c:'ألغاز',q:'ما الشيء الذي يكتب ولا يقرأ؟',o:['القلم','الكتاب','الدفتر','العين'],a:0,e:'القلم يكتب، لكنه لا يعرف القراءة.'},
+ {c:'ألغاز',q:'يمشي بلا أرجل ويبكي بلا عيون. ما هو؟',o:['السحاب','النهر','الظل','الريح'],a:0,e:'السحاب يسير في السماء ويُمطر.'},
+ {c:'ألغاز',q:'كلما زاد نقص. ما هو؟',o:['الكتاب','العمر','الصديق','الضوء'],a:1,e:'كلما زاد عمر الإنسان نقص ما بقي منه.'},
+ {c:'ألغاز',q:'له عين واحدة ولا يرى. ما هو؟',o:['الإبرة','الدبوس','المرآة','الباب'],a:0,e:'عين الإبرة هي الثقب الذي يمر منه الخيط.'},
+ {c:'ألغاز',q:'ما الشيء الذي يُسمع ولا يُرى؟',o:['الظل','الصوت','الضوء','الحجر'],a:1,e:'نسمع الصوت ولا نراه.'},
+ {c:'ألغاز',q:'بيت ليس فيه أبواب ولا نوافذ. ما هو؟',o:['الخيمة','الكهف','البيضة','السفينة'],a:2,e:'البيضة مغلقة من كل جهة.'},
+ {c:'ألغاز',q:'ما الشيء الذي كلما جفّ ابتلّ؟',o:['الشمس','المنشفة','الصابون','المطر'],a:1,e:'المنشفة تجفف الجسم فتبتل هي.'},
+ {c:'ألغاز',q:'ما الشيء الذي تملكه ويستخدمه غيرك أكثر منك؟',o:['الهاتف','السيارة','الاسم','البيت'],a:2,e:'الناس ينادونك باسمك أكثر مما تقوله أنت.'},
+ // NEWQ-MARK
+ {c:"جغرافيا",q:"أي مدينة عراقية تقع على نهر دجلة؟",o:["بغداد", "الرمادي", "الناصرية", "الحلة"],a:0,e:"بغداد يشقها نهر دجلة إلى الكرخ والرصافة."},
+ {c:"جغرافيا",q:"أي مدينة تقع على نهر الفرات؟",o:["الفلوجة", "الموصل", "تكريت", "العمارة"],a:0,e:"الفلوجة في محافظة الأنبار على الفرات."},
+ {c:"جغرافيا",q:"أي مدينة عراقية تُلقَّب بـ«أم الربيعين»؟",o:["الموصل", "البصرة", "الكوت", "السماوة"],a:0,e:"لأن اعتدال الطقس فيها في الربيع والخريف."},
+ {c:"جغرافيا",q:"ما عاصمة محافظة المثنى؟",o:["السماوة", "الديوانية", "النجف", "العمارة"],a:0,e:"السماوة على نهر الفرات في جنوب العراق."},
+ {c:"جغرافيا",q:"ما مركز محافظة ميسان؟",o:["العمارة", "الكوت", "الناصرية", "البصرة"],a:0,e:"العمارة على نهر دجلة."},
+ {c:"جغرافيا",q:"ما مركز محافظة ديالى؟",o:["بعقوبة", "تكريت", "الرمادي", "كركوك"],a:0,e:"بعقوبة تشتهر ببساتين البرتقال."},
+ {c:"جغرافيا",q:"ما مركز محافظة صلاح الدين؟",o:["تكريت", "سامراء", "الموصل", "بيجي"],a:0,e:"تكريت على نهر دجلة."},
+ {c:"جغرافيا",q:"ما مركز محافظة واسط؟",o:["الكوت", "العمارة", "الحلة", "الديوانية"],a:0,e:"الكوت على نهر دجلة."},
+ {c:"جغرافيا",q:"ما مركز محافظة القادسية؟",o:["الديوانية", "السماوة", "الحلة", "الكوفة"],a:0,e:"الديوانية على نهر الفرات."},
+ {c:"جغرافيا",q:"أي دولة تحد العراق من الشرق؟",o:["إيران", "تركيا", "الأردن", "سوريا"],a:0,e:"يمتد الحد الشرقي مع إيران لمئات الكيلومترات."},
+ {c:"تاريخ",q:"أي خليفة عباسي ارتبط اسمه بحكايات «ألف ليلة وليلة»؟",o:["هارون الرشيد", "المنصور", "المتوكل", "المعتز"],a:0,e:"عاش الرشيد في بغداد في أوج ازدهارها."},
+ {c:"تاريخ",q:"ما اسم أقدم ملحمة أدبية معروفة، وبطلها ملك مدينة أوروك؟",o:["ملحمة جلجامش", "الإلياذة", "ملحمة الشاهنامه", "الأوديسة"],a:0,e:"كُتبت بالمسمارية قبل نحو 4000 سنة."},
+ {c:"تاريخ",q:"أي حضارة جعلت من نينوى عاصمة لها؟",o:["الآشورية", "السومرية", "البابلية", "الأكدية"],a:0,e:"نينوى قرب الموصل الحالية."},
+ {c:"تاريخ",q:"في أي سنة توّج فيصل الأول ملكاً على العراق؟",o:["1921", "1932", "1941", "1958"],a:0,e:"تأسست بذلك المملكة العراقية."},
+ {c:"تاريخ",q:"في أي سنة نال العراق استقلاله وانضم إلى عصبة الأمم؟",o:["1932", "1921", "1945", "1958"],a:0,e:"انتهى الانتداب البريطاني رسمياً سنة 1932."},
+ {c:"تاريخ",q:"من الفيلسوف الملقّب بـ«فيلسوف العرب» والمولود في الكوفة؟",o:["الكندي", "الفارابي", "ابن سينا", "ابن رشد"],a:0,e:"عمل في بغداد في عصر المأمون."},
+ {c:"تاريخ",q:"اشتهر العالم ابن الهيثم الذي عاش في البصرة بعلم؟",o:["البصريات", "الفلك فقط", "الطب فقط", "الكيمياء"],a:0,e:"وضع كتاب المناظر وطوّر فهم الضوء والرؤية."},
+ {c:"تاريخ",q:"بوابة عشتار الزرقاء بُنيت في عهد أي ملك؟",o:["نبوخذ نصر الثاني", "حمورابي", "سرجون الأكدي", "آشور بانيبال"],a:0,e:"كانت أحد مداخل مدينة بابل."},
+ {c:"أكل",q:"ما هي الكبة الموصلية؟",o:["أقراص من البرغل محشوة باللحم", "حلوى من التمر والطحين", "شوربة عدس", "عجينة بالجبن"],a:0,e:"تُقلى أو تُسلق وتشتهر بها مدينة الموصل."},
+ {c:"أكل",q:"ما هو التشريب؟",o:["خبز مفتّت في مرق اللحم", "أرز بالحليب", "سمك مقلي", "سلطة خضار"],a:0,e:"من أطباق الولائم والأيام الباردة."},
+ {c:"أكل",q:"ما اسم الأكلة التي تُلفّ فيها حشوة الرز واللحم بأوراق العنب؟",o:["الدولمة", "الباچة", "الكليچة", "المسگوف"],a:0,e:"تُقدَّم مع اللبن غالباً."},
+ {c:"أكل",q:"ما الشنينة؟",o:["مشروب من اللبن المخفف والملح", "عصير رمان", "شاي بالحليب", "حساء الشعير"],a:0,e:"مشروب منعش يرافق الأكلات الدسمة."},
+ {c:"أكل",q:"العمبة صلصة عراقية تُصنع من؟",o:["المانجو المخلّل", "الطماطم", "البصل", "الباذنجان"],a:0,e:"تُؤكل مع السمك والفلافل والسندويشات."},
+ {c:"أكل",q:"ما الكاهي؟",o:["معجنات رقيقة مقرمشة تؤكل مع القيمر", "سمك مجفف", "أرز مع الباقلاء", "شوربة بالحمص"],a:0,e:"من فطور العراقيين المفضل."},
+ {c:"أكل",q:"ما القوزي؟",o:["رز مع لحم الخروف والمكسرات", "معجنات بالتمر", "سمك مشوي", "لبن مجفف"],a:0,e:"يُقدَّم غالباً في الولائم والمناسبات."},
+ {c:"ثقافة وأمثال",q:"من الشاعر العراقي الملقّب بـ«شاعر العرب الأكبر»؟",o:["محمد مهدي الجواهري", "نزار قباني", "أحمد شوقي", "المتنبي"],a:0,e:"ولد في النجف وتوفي سنة 1997."},
+ {c:"ثقافة وأمثال",q:"ما الجائزة المعمارية الكبرى التي نالتها زها حديد سنة 2004؟",o:["جائزة بريتزكر", "جائزة نوبل", "جائزة بوليتزر", "جائزة أوسكار"],a:0,e:"كانت أول امرأة تنالها."},
+ {c:"ثقافة وأمثال",q:"من النحات العراقي صاحب «نصب الحرية» في ساحة التحرير ببغداد؟",o:["جواد سليم", "فائق حسن", "خالد الرحال", "مظهر الحمداني"],a:0,e:"صنعه سنة 1961 وهو من أشهر الأعمال الفنية في العراق."},
+ {c:"ثقافة وأمثال",q:"من سجّل هدف العراق في نهائي كأس آسيا 2007؟",o:["يونس محمود", "نشأت أكرم", "هوار ملا محمد", "علي عدنان"],a:0,e:"سجله برأسية في مرمى السعودية."},
+ {c:"ثقافة وأمثال",q:"في أي سنة بلغ المنتخب الأولمبي العراقي نصف نهائي أولمبياد أثينا؟",o:["2004", "2000", "2008", "2012"],a:0,e:"احتل المركز الرابع بعد مشوار لافت."},
+ {c:"ثقافة وأمثال",q:"في أي مدينة يقع ملعب «جذع النخلة»؟",o:["البصرة", "أربيل", "بغداد", "النجف"],a:0,e:"سمي بذلك لشكل مبناه."},
+ {c:"ثقافة وأمثال",q:"ما الجوزة في الموسيقى العراقية؟",o:["آلة وترية تُعزف بالقوس", "آلة نفخ", "طبل", "آلة قانون"],a:0,e:"تدخل في فرقة الچالغي البغدادي."},
+ {c:"ثقافة وأمثال",q:"ما اللغتان الرسميتان في العراق؟",o:["العربية والكردية", "العربية والتركية", "العربية والإنجليزية", "العربية والفارسية"],a:0,e:"نص الدستور على ذلك."},
+ {c:"ثقافة وأمثال",q:"ما اسم عملة العراق؟",o:["الدينار", "الدرهم", "الريال", "الليرة"],a:0,e:"يُرمز لها بـ IQD."},
+ {c:"ثقافة وأمثال",q:"ما معنى المثل «اللي إيده بالماي مو مثل اللي إيده بالنار»؟",o:["من لم يعش المشكلة لا يحس بها", "من يلعب بالنار يحترق", "الماء أهم من النار", "الصبر يحتاج وقتاً"],a:0,e:"يُقال لمن يحكم على ألم غيره دون أن يعيشه."},
+ {c:"ثقافة وأمثال",q:"ما معنى المثل «رماك على المر إلّي أمرّ منه»؟",o:["اختار الأقل ضرراً لأن البديل أسوأ", "أحب الطعم المر", "ظلمه الناس", "تأخر عن موعده"],a:0,e:"يُقال حين يُضطر الإنسان إلى أهون الشرّين."},
+ {c:"ثقافة وأمثال",q:"ما معنى المثل «الجار قبل الدار»؟",o:["اختر الجار قبل أن تختار البيت", "الجار أغنى من صاحب الدار", "لا تبنِ قرب الجيران", "الدار أهم من الجار"],a:0,e:"لأن حسن الجوار يسهّل الحياة."},
+ {c:"ألغاز",q:"ما الشيء الذي له مفاتيح ولا يفتح قفلاً؟",o:["البيانو", "الكرسي", "الجبل", "القمر"],a:0,e:"مفاتيحه بيضاء وسوداء."},
+ {c:"ألغاز",q:"يجري ولا يمشي. ما هو؟",o:["الماء", "الحجر", "الشجرة", "الجبل"],a:0,e:"يجري الماء في النهر."},
+ {c:"ألغاز",q:"ما الشيئان اللذان لا يستطيع الإنسان أن يأكلهما قبل الفطور؟",o:["الغداء والعشاء", "الخبز والملح", "الشاي والسكر", "التمر واللبن"],a:0,e:"لأن الغداء والعشاء يأتيان بعد الفطور."},
+ {c:"ألغاز",q:"ما الشيء الذي ينكسر بمجرد أن تنطق باسمه؟",o:["الصمت", "الزجاج", "الوعد", "الخبز"],a:0,e:"عندما تتكلم ينتهي الصمت."},
+ {c:"ألغاز",q:"بيت له أربعة جدران كلها تطل على الجنوب، ويمر دب أمامه. ما لون الدب؟",o:["أبيض", "بني", "أسود", "رمادي"],a:0,e:"البيت في القطب الشمالي حيث يعيش الدب القطبي الأبيض."},
+ {c:"ألغاز",q:"يدور حول العالم وهو ساكن في مكانه. ما هو؟",o:["الطابع البريدي", "القمر", "الريح", "الساعة"],a:0,e:"يلصق على الرسالة وتسافر به."},
+ {c:"ألغاز",q:"ما الشيء الذي له رقبة ولا رأس؟",o:["الزجاجة", "الإنسان", "الجمل", "الحصان"],a:0,e:"لها عنق ضيق ولا رأس لها."},
+ {c:"ألغاز",q:"ما الشيء الذي له قلب ولا ينبض؟",o:["الخسّ", "الساعة", "الحجر", "الكتاب"],a:0,e:"قلب الخس هو الأوراق الداخلية."},
+ {c:"ألغاز",q:"عندك ثلاث تفاحات وأخذت منها اثنتين. كم تفاحة معك؟",o:["اثنتان", "واحدة", "ثلاث", "خمس"],a:0,e:"التي أخذتها هي التي معك."},
+ {c:"ألغاز",q:"كم شهراً في السنة فيه 28 يوماً؟",o:["كل الشهور الاثنا عشر", "شهر واحد", "شهران", "ستة"],a:0,e:"كل شهر فيه 28 يوماً على الأقل."}
+];
+var Q=Q0.slice();
+var CATS=[
+ {k:'الكل',d:'من كل فئة'},
+ {k:'جغرافيا',d:'مدن وأنهار ومحافظات'},
+ {k:'تاريخ',d:'حضارات وشخصيات'},
+ {k:'أكل',d:'أطباق وتمور وشاي'},
+ {k:'ثقافة وأمثال',d:'شعر ورياضة وأمثال'},
+ {k:'ألغاز',d:'فوازير للتفكير'}
+];
+var RANKS=[
+ {m:9,t:'عراقي أصيل'},
+ {m:7,t:'ابن بغداد'},
+ {m:5,t:'مو بطّال'},
+ {m:3,t:'وسط الطريق'},
+ {m:0,t:'راجع الدرس يا بعد گلبي'}
+];
+var LANG0={
+ 'الإنجليزية':[
+  {w:'Hello',ar:'هيلو',m:'مرحباً'},{w:'Thank you',ar:'ثانك يو',m:'شكراً'},{w:'Water',ar:'واتر',m:'ماء'},{w:'Friend',ar:'فرند',m:'صديق'},
+  {w:'Please',ar:'بليز',m:'من فضلك'},{w:'Good morning',ar:'غود مورنينغ',m:'صباح الخير'},{w:'How are you?',ar:'هاو آر يو',m:'كيف حالك؟'},{w:'I love you',ar:'آي لاف يو',m:'أحبك'},
+  {w:"Yes",ar:"يس",m:"نعم"},
+  {w:"No",ar:"نو",m:"لا"},
+  {w:"Goodbye",ar:"غودباي",m:"مع السلامة"},
+  {w:"Good night",ar:"غود نايت",m:"تصبح على خير"},
+  {w:"Sorry",ar:"سوري",m:"آسف"},
+  {w:"Welcome",ar:"ويلكم",m:"أهلاً وسهلاً"},
+  {w:"Bread",ar:"بريد",m:"خبز"},
+  {w:"Tea",ar:"تي",m:"شاي"},
+  {w:"House",ar:"هاوس",m:"بيت"},
+  {w:"Book",ar:"بوك",m:"كتاب"},
+  {w:"How much?",ar:"هاو ماتش",m:"بكم؟"},
+  {w:"I don't understand",ar:"آي دونت أندرستاند",m:"لا أفهم"}],
+ 'التركية':[
+  {w:'Merhaba',ar:'ميرهابا',m:'مرحباً'},{w:'Teşekkür ederim',ar:'تيشيكور إدريم',m:'شكراً'},{w:'Su',ar:'سو',m:'ماء'},{w:'Arkadaş',ar:'أركاداش',m:'صديق'},
+  {w:'Lütfen',ar:'لُطفن',m:'من فضلك'},{w:'Günaydın',ar:'غونايدن',m:'صباح الخير'},{w:'Nasılsın?',ar:'ناصلسن',m:'كيف حالك؟'},{w:'Seni seviyorum',ar:'سيني سيفيوروم',m:'أحبك'},
+  {w:"Evet",ar:"إيفيت",m:"نعم"},
+  {w:"Hayır",ar:"هايير",m:"لا"},
+  {w:"Hoşça kal",ar:"هوشتشا كال",m:"مع السلامة"},
+  {w:"İyi geceler",ar:"إيي غيجيلر",m:"تصبح على خير"},
+  {w:"Özür dilerim",ar:"أوزور ديليريم",m:"آسف"},
+  {w:"Hoş geldiniz",ar:"هوش غلدينيز",m:"أهلاً وسهلاً"},
+  {w:"Ekmek",ar:"إكمك",m:"خبز"},
+  {w:"Çay",ar:"تشاي",m:"شاي"},
+  {w:"Ev",ar:"إيف",m:"بيت"},
+  {w:"Kitap",ar:"كيتاب",m:"كتاب"},
+  {w:"Ne kadar?",ar:"نه كادار",m:"بكم؟"},
+  {w:"Anlamıyorum",ar:"أنلامييوروم",m:"لا أفهم"}],
+ 'الفرنسية':[
+  {w:'Bonjour',ar:'بونجور',m:'مرحباً'},{w:'Merci',ar:'ميرسي',m:'شكراً'},{w:'Eau',ar:'أو',m:'ماء'},{w:'Ami',ar:'آمي',m:'صديق'},
+  {w:'S\'il vous plaît',ar:'سيل فو بليه',m:'من فضلك'},{w:'Bonsoir',ar:'بونسوار',m:'مساء الخير'},{w:'Comment ça va ?',ar:'كومون سا فا',m:'كيف حالك؟'},{w:'Je t\'aime',ar:'جو تيم',m:'أحبك'},
+  {w:"Oui",ar:"وي",m:"نعم"},
+  {w:"Non",ar:"نون",m:"لا"},
+  {w:"Au revoir",ar:"أو روفوار",m:"مع السلامة"},
+  {w:"Bonne nuit",ar:"بون نوي",m:"تصبح على خير"},
+  {w:"Désolé",ar:"ديزولي",m:"آسف"},
+  {w:"Bienvenue",ar:"بيانفنو",m:"أهلاً وسهلاً"},
+  {w:"Pain",ar:"بان",m:"خبز"},
+  {w:"Thé",ar:"تي",m:"شاي"},
+  {w:"Maison",ar:"ميزون",m:"بيت"},
+  {w:"Livre",ar:"ليفر",m:"كتاب"},
+  {w:"Combien ?",ar:"كومبيان",m:"بكم؟"},
+  {w:"Je ne comprends pas",ar:"جو نو كومبرون با",m:"لا أفهم"}],
+ 'الإسبانية':[
+  {w:'Hola',ar:'أولا',m:'مرحباً'},{w:'Gracias',ar:'غراسياس',m:'شكراً'},{w:'Agua',ar:'أغوا',m:'ماء'},{w:'Amigo',ar:'أميغو',m:'صديق'},
+  {w:'Por favor',ar:'بور فابور',m:'من فضلك'},{w:'Buenos días',ar:'بوينوس دياس',m:'صباح الخير'},{w:'¿Cómo estás?',ar:'كومو إستاس',m:'كيف حالك؟'},{w:'Te quiero',ar:'تي كييرو',m:'أحبك'},
+  {w:"Sí",ar:"سي",m:"نعم"},
+  {w:"No",ar:"نو",m:"لا"},
+  {w:"Adiós",ar:"أديوس",m:"مع السلامة"},
+  {w:"Buenas noches",ar:"بوينس نوتشيس",m:"تصبح على خير"},
+  {w:"Lo siento",ar:"لو سيينتو",m:"آسف"},
+  {w:"Bienvenido",ar:"بيينفينيدو",m:"أهلاً وسهلاً"},
+  {w:"Pan",ar:"بان",m:"خبز"},
+  {w:"Té",ar:"تي",m:"شاي"},
+  {w:"Casa",ar:"كاسا",m:"بيت"},
+  {w:"Libro",ar:"ليبرو",m:"كتاب"},
+  {w:"¿Cuánto cuesta?",ar:"كوانتو كويستا",m:"بكم؟"},
+  {w:"No entiendo",ar:"نو إنتييندو",m:"لا أفهم"}],
+ 'اليابانية':[
+  {w:'Konnichiwa',n:'こんにちは',ar:'كونيتشيوا',m:'مرحباً'},{w:'Arigatō',n:'ありがとう',ar:'أريغاتو',m:'شكراً'},{w:'Mizu',n:'水',ar:'ميزو',m:'ماء'},{w:'Tomodachi',n:'友達',ar:'تومودتشي',m:'صديق'},
+  {w:'Onegaishimasu',n:'お願いします',ar:'أونيغاي شيماس',m:'من فضلك'},{w:'Ohayō',n:'おはよう',ar:'أوهايو',m:'صباح الخير'},{w:'Ogenki desu ka?',n:'お元気ですか',ar:'أوغينكي ديس كا',m:'كيف حالك؟'},{w:'Aishiteru',n:'愛してる',ar:'آيشيتيرو',m:'أحبك'},
+  {w:"Hai",n:"はい",ar:"هاي",m:"نعم"},
+  {w:"Iie",n:"いいえ",ar:"إيييه",m:"لا"},
+  {w:"Sayōnara",n:"さようなら",ar:"سايونارا",m:"مع السلامة"},
+  {w:"Oyasumi",n:"おやすみ",ar:"أوياسومي",m:"تصبح على خير"},
+  {w:"Gomen nasai",n:"ごめんなさい",ar:"غومن ناساي",m:"آسف"},
+  {w:"Yōkoso",n:"ようこそ",ar:"يوكوسو",m:"أهلاً وسهلاً"},
+  {w:"Pan",n:"パン",ar:"بان",m:"خبز"},
+  {w:"Ocha",n:"お茶",ar:"أوتشا",m:"شاي"},
+  {w:"Uchi",n:"家",ar:"أوتشي",m:"بيت"},
+  {w:"Hon",n:"本",ar:"هون",m:"كتاب"},
+  {w:"Ikura desu ka?",n:"いくらですか",ar:"إيكورا ديس كا",m:"بكم؟"},
+  {w:"Wakarimasen",n:"分かりません",ar:"واكاريماسين",m:"لا أفهم"}],
+ "الكردية":[
+  {w:"Slaw",n:"سڵاو",ar:"سلاو",m:"مرحباً"},
+  {w:"Supas",n:"سوپاس",ar:"سوباس",m:"شكراً"},
+  {w:"Aw",n:"ئاو",ar:"آو",m:"ماء"},
+  {w:"Hawre",n:"هاوڕێ",ar:"هاوري",m:"صديق"},
+  {w:"Tkaya",n:"تکایە",ar:"تكايه",m:"من فضلك"},
+  {w:"Beyani bash",n:"بەیانی باش",ar:"بياني باش",m:"صباح الخير"},
+  {w:"Chony",n:"چۆنی",ar:"تشوني",m:"كيف حالك؟"},
+  {w:"Khoshm dawet",n:"خۆشم دەوێیت",ar:"خوشم داويت",m:"أحبك"},
+  {w:"Bale",n:"بەڵێ",ar:"باله",m:"نعم"},
+  {w:"Nakhair",n:"نەخێر",ar:"نه خير",m:"لا"},
+  {w:"Xwa hafiz",n:"خواحافیز",ar:"خوا حافيز",m:"مع السلامة"},
+  {w:"Be chande",n:"بە چەندە",ar:"به تشنده",m:"بكم؟"}],
+ "الفارسية":[
+  {w:"Salam",n:"سلام",ar:"سالام",m:"مرحباً"},
+  {w:"Mamnoon",n:"ممنون",ar:"ممنون",m:"شكراً"},
+  {w:"Ab",n:"آب",ar:"آب",m:"ماء"},
+  {w:"Dust",n:"دوست",ar:"دوست",m:"صديق"},
+  {w:"Lotfan",n:"لطفاً",ar:"لطفاً",m:"من فضلك"},
+  {w:"Sobh bekheir",n:"صبح بخیر",ar:"صبح بخير",m:"صباح الخير"},
+  {w:"Chetori?",n:"چطوری؟",ar:"تشطوري",m:"كيف حالك؟"},
+  {w:"Dooset daram",n:"دوستت دارم",ar:"دوست دارم",m:"أحبك"},
+  {w:"Bale",n:"بله",ar:"بَله",m:"نعم"},
+  {w:"Na",n:"نه",ar:"نَه",m:"لا"},
+  {w:"Khodahafez",n:"خداحافظ",ar:"خداحافظ",m:"مع السلامة"},
+  {w:"Chand ast?",n:"چند است؟",ar:"تشند أست",m:"بكم؟"}],
+ "الألمانية":[
+  {w:"Hallo",ar:"هالو",m:"مرحباً"},
+  {w:"Danke",ar:"دانكه",m:"شكراً"},
+  {w:"Wasser",ar:"فاسر",m:"ماء"},
+  {w:"Freund",ar:"فرويند",m:"صديق"},
+  {w:"Bitte",ar:"بيته",m:"من فضلك"},
+  {w:"Guten Morgen",ar:"غوتن مورغن",m:"صباح الخير"},
+  {w:"Wie geht's?",ar:"في غيتس",m:"كيف حالك؟"},
+  {w:"Ich liebe dich",ar:"إيش ليبه ديش",m:"أحبك"},
+  {w:"Ja",ar:"يا",m:"نعم"},
+  {w:"Nein",ar:"ناين",m:"لا"},
+  {w:"Auf Wiedersehen",ar:"أوف فيدرزيهن",m:"مع السلامة"},
+  {w:"Wie viel kostet das?",ar:"في فيل كوستت داس",m:"بكم؟"}],
+ "الإيطالية":[
+  {w:"Ciao",ar:"تشاو",m:"مرحباً"},
+  {w:"Grazie",ar:"غراتسيه",m:"شكراً"},
+  {w:"Acqua",ar:"أكوا",m:"ماء"},
+  {w:"Amico",ar:"أميكو",m:"صديق"},
+  {w:"Per favore",ar:"بير فافوريه",m:"من فضلك"},
+  {w:"Buongiorno",ar:"بون جورنو",m:"صباح الخير"},
+  {w:"Come stai?",ar:"كومي ستاي",m:"كيف حالك؟"},
+  {w:"Ti amo",ar:"تي أمو",m:"أحبك"},
+  {w:"Sì",ar:"سي",m:"نعم"},
+  {w:"No",ar:"نو",m:"لا"},
+  {w:"Arrivederci",ar:"أريفيديرتشي",m:"مع السلامة"},
+  {w:"Quanto costa?",ar:"كوانتو كوستا",m:"بكم؟"}],
+ "البرتغالية":[
+  {w:"Olá",ar:"أولا",m:"مرحباً"},
+  {w:"Obrigado",ar:"أوبريغادو",m:"شكراً"},
+  {w:"Água",ar:"أغوا",m:"ماء"},
+  {w:"Amigo",ar:"أميغو",m:"صديق"},
+  {w:"Por favor",ar:"بور فافور",m:"من فضلك"},
+  {w:"Bom dia",ar:"بوم ديا",m:"صباح الخير"},
+  {w:"Como vai?",ar:"كومو فاي",m:"كيف حالك؟"},
+  {w:"Eu te amo",ar:"إيو تي أمو",m:"أحبك"},
+  {w:"Sim",ar:"سيم",m:"نعم"},
+  {w:"Não",ar:"ناو",m:"لا"},
+  {w:"Tchau",ar:"تشاو",m:"مع السلامة"},
+  {w:"Quanto custa?",ar:"كوانتو كوستا",m:"بكم؟"}],
+ "الروسية":[
+  {w:"Zdravstvuyte",n:"Здравствуйте",ar:"زدراستفويتيه",m:"مرحباً"},
+  {w:"Spasibo",n:"Спасибо",ar:"سباسيبا",m:"شكراً"},
+  {w:"Voda",n:"Вода",ar:"فادا",m:"ماء"},
+  {w:"Drug",n:"Друг",ar:"دروغ",m:"صديق"},
+  {w:"Pozhaluysta",n:"Пожалуйста",ar:"باجالوستا",m:"من فضلك"},
+  {w:"Dobroye utro",n:"Доброе утро",ar:"دوبراي أوترا",m:"صباح الخير"},
+  {w:"Kak dela?",n:"Как дела?",ar:"كاك ديلا",m:"كيف حالك؟"},
+  {w:"Ya tebya lyublyu",n:"Я тебя люблю",ar:"يا تيبيا ليوبليو",m:"أحبك"},
+  {w:"Da",n:"Да",ar:"دا",m:"نعم"},
+  {w:"Net",n:"Нет",ar:"نيت",m:"لا"},
+  {w:"Do svidaniya",n:"До свидания",ar:"دا سفيدانيا",m:"مع السلامة"},
+  {w:"Skolko stoit?",n:"Сколько стоит?",ar:"سكولكا ستويت",m:"بكم؟"}],
+ "الصينية":[
+  {w:"Nǐ hǎo",n:"你好",ar:"ني هاو",m:"مرحباً"},
+  {w:"Xièxie",n:"谢谢",ar:"شيه شيه",m:"شكراً"},
+  {w:"Shuǐ",n:"水",ar:"شوي",m:"ماء"},
+  {w:"Péngyou",n:"朋友",ar:"بنغ يو",m:"صديق"},
+  {w:"Qǐng",n:"请",ar:"تشينغ",m:"من فضلك"},
+  {w:"Zǎoshang hǎo",n:"早上好",ar:"زاو شانغ هاو",m:"صباح الخير"},
+  {w:"Nǐ hǎo ma?",n:"你好吗？",ar:"ني هاو ما",m:"كيف حالك؟"},
+  {w:"Wǒ ài nǐ",n:"我爱你",ar:"وو آي ني",m:"أحبك"},
+  {w:"Shì de",n:"是的",ar:"شي دا",m:"نعم"},
+  {w:"Bù",n:"不",ar:"بو",m:"لا"},
+  {w:"Zàijiàn",n:"再见",ar:"زاي جيان",m:"مع السلامة"},
+  {w:"Duōshao qián?",n:"多少钱？",ar:"دوو شاو تشيان",m:"بكم؟"}],
+ "الكورية":[
+  {w:"Annyeonghaseyo",n:"안녕하세요",ar:"أنيونغ هاسيو",m:"مرحباً"},
+  {w:"Gamsahamnida",n:"감사합니다",ar:"غامسا هامنيدا",m:"شكراً"},
+  {w:"Mul",n:"물",ar:"مول",m:"ماء"},
+  {w:"Chingu",n:"친구",ar:"تشينغو",m:"صديق"},
+  {w:"Butakamnida",n:"부탁합니다",ar:"بوتاك هامنيدا",m:"من فضلك"},
+  {w:"Joeun achim",n:"좋은 아침",ar:"جوأون أتشيم",m:"صباح الخير"},
+  {w:"Eotteoke jinaeseyo?",n:"어떻게 지내세요?",ar:"أوتوكي جينيسيو",m:"كيف حالك؟"},
+  {w:"Saranghaeyo",n:"사랑해요",ar:"ساراغ هيو",m:"أحبك"},
+  {w:"Ne",n:"네",ar:"ني",m:"نعم"},
+  {w:"Aniyo",n:"아니요",ar:"أنيو",m:"لا"},
+  {w:"Annyeonghi gaseyo",n:"안녕히 가세요",ar:"أنيونغ هي غاسيو",m:"مع السلامة"},
+  {w:"Eolmayeyo?",n:"얼마예요?",ar:"أولمايو",m:"بكم؟"}],
+ "الهندية":[
+  {w:"Namaste",n:"नमस्ते",ar:"نمستي",m:"مرحباً"},
+  {w:"Dhanyavad",n:"धन्यवाद",ar:"دانيافاد",m:"شكراً"},
+  {w:"Pani",n:"पानी",ar:"باني",m:"ماء"},
+  {w:"Dost",n:"दोस्त",ar:"دوست",m:"صديق"},
+  {w:"Kripya",n:"कृपया",ar:"كريبيا",m:"من فضلك"},
+  {w:"Suprabhat",n:"सुप्रभात",ar:"سوبرابهات",m:"صباح الخير"},
+  {w:"Aap kaise hain?",n:"आप कैसे हैं?",ar:"آب كيسي هاين",m:"كيف حالك؟"},
+  {w:"Main tumse pyar karta hoon",n:"मैं तुमसे प्यार करता हूँ",ar:"ماين تومسي بيار كرتا هون",m:"أحبك"},
+  {w:"Haan",n:"हाँ",ar:"هان",m:"نعم"},
+  {w:"Nahin",n:"नहीं",ar:"ناهين",m:"لا"},
+  {w:"Alvida",n:"अलविदा",ar:"ألفيدا",m:"مع السلامة"},
+  {w:"Yeh kitne ka hai?",n:"यह कितने का है?",ar:"ي كيتني كا هاي",m:"بكم؟"}],
+ "الأردية":[
+  {w:"Assalamu alaikum",n:"السلام علیکم",ar:"السلام عليكم",m:"مرحباً"},
+  {w:"Shukriya",n:"شکریہ",ar:"شكريا",m:"شكراً"},
+  {w:"Pani",n:"پانی",ar:"باني",m:"ماء"},
+  {w:"Dost",n:"دوست",ar:"دوست",m:"صديق"},
+  {w:"Barah-e-meherbani",n:"براہ مہربانی",ar:"براه مهرباني",m:"من فضلك"},
+  {w:"Subah bakhair",n:"صبح بخیر",ar:"صبح بخير",m:"صباح الخير"},
+  {w:"Aap kaise hain?",n:"آپ کیسے ہیں؟",ar:"آب كيسي هين",m:"كيف حالك؟"},
+  {w:"Mujhe tumse mohabbat hai",n:"مجھے تم سے محبت ہے",ar:"مجهي تم سي محبت هي",m:"أحبك"},
+  {w:"Ji haan",n:"جی ہاں",ar:"جي هان",m:"نعم"},
+  {w:"Nahin",n:"نہیں",ar:"ناهين",m:"لا"},
+  {w:"Khuda hafiz",n:"خدا حافظ",ar:"خدا حافظ",m:"مع السلامة"},
+  {w:"Kitne ka hai?",n:"کتنے کا ہے؟",ar:"كتني كا هي",m:"بكم؟"}],
+ "الإندونيسية":[
+  {w:"Halo",ar:"هالو",m:"مرحباً"},
+  {w:"Terima kasih",ar:"تريما كاسيه",m:"شكراً"},
+  {w:"Air",ar:"آير",m:"ماء"},
+  {w:"Teman",ar:"تيمان",m:"صديق"},
+  {w:"Tolong",ar:"تولونغ",m:"من فضلك"},
+  {w:"Selamat pagi",ar:"سلامات باغي",m:"صباح الخير"},
+  {w:"Apa kabar?",ar:"أبا كابار",m:"كيف حالك؟"},
+  {w:"Aku cinta kamu",ar:"أكو تشينتا كامو",m:"أحبك"},
+  {w:"Ya",ar:"يا",m:"نعم"},
+  {w:"Tidak",ar:"تيداك",m:"لا"},
+  {w:"Sampai jumpa",ar:"سامباي جومبا",m:"مع السلامة"},
+  {w:"Berapa harganya?",ar:"برابا هارغانيا",m:"بكم؟"}],
+ "السواحيلية":[
+  {w:"Jambo",ar:"جامبو",m:"مرحباً"},
+  {w:"Asante",ar:"أسانتي",m:"شكراً"},
+  {w:"Maji",ar:"ماجي",m:"ماء"},
+  {w:"Rafiki",ar:"رافيكي",m:"صديق"},
+  {w:"Tafadhali",ar:"تافاضالي",m:"من فضلك"},
+  {w:"Habari za asubuhi",ar:"هابري زا أسوبوهي",m:"صباح الخير"},
+  {w:"Habari yako?",ar:"هابري ياكو",m:"كيف حالك؟"},
+  {w:"Nakupenda",ar:"ناكوبيندا",m:"أحبك"},
+  {w:"Ndiyo",ar:"نديو",m:"نعم"},
+  {w:"Hapana",ar:"هابانا",m:"لا"},
+  {w:"Kwaheri",ar:"كواهيري",m:"مع السلامة"},
+  {w:"Bei gani?",ar:"بي غاني",m:"بكم؟"}],
+ "اليونانية":[
+  {w:"Yia sou",n:"Γεια σου",ar:"يا سو",m:"مرحباً"},
+  {w:"Efharisto",n:"Ευχαριστώ",ar:"إفخاريستو",m:"شكراً"},
+  {w:"Nero",n:"Νερό",ar:"نيرو",m:"ماء"},
+  {w:"Filos",n:"Φίλος",ar:"فيلوس",m:"صديق"},
+  {w:"Parakalo",n:"Παρακαλώ",ar:"باراكالو",m:"من فضلك"},
+  {w:"Kalimera",n:"Καλημέρα",ar:"كاليميرا",m:"صباح الخير"},
+  {w:"Ti kanis?",n:"Τι κάνεις;",ar:"تي كانيس",m:"كيف حالك؟"},
+  {w:"S'agapo",n:"Σ' αγαπώ",ar:"ساغابو",m:"أحبك"},
+  {w:"Ne",n:"Ναι",ar:"نه",m:"نعم"},
+  {w:"Ochi",n:"Όχι",ar:"أوخي",m:"لا"},
+  {w:"Antio",n:"Αντίο",ar:"أنديو",m:"مع السلامة"},
+  {w:"Poso kani?",n:"Πόσο κάνει;",ar:"بوسو كاني",m:"بكم؟"}],
+ "الهولندية":[
+  {w:"Hallo",ar:"هالو",m:"مرحباً"},
+  {w:"Dank je wel",ar:"دانك يه فيل",m:"شكراً"},
+  {w:"Water",ar:"فاتر",m:"ماء"},
+  {w:"Vriend",ar:"فريند",m:"صديق"},
+  {w:"Alsjeblieft",ar:"ألشبليفت",m:"من فضلك"},
+  {w:"Goedemorgen",ar:"خودمورخن",m:"صباح الخير"},
+  {w:"Hoe gaat het?",ar:"هو خات هت",m:"كيف حالك؟"},
+  {w:"Ik hou van je",ar:"إك هاو فان يه",m:"أحبك"},
+  {w:"Ja",ar:"يا",m:"نعم"},
+  {w:"Nee",ar:"ني",m:"لا"},
+  {w:"Tot ziens",ar:"توت زينس",m:"مع السلامة"},
+  {w:"Hoeveel kost het?",ar:"هوفيل كوست هت",m:"بكم؟"}],
+ "السويدية":[
+  {w:"Hej",ar:"هاي",m:"مرحباً"},
+  {w:"Tack",ar:"تاك",m:"شكراً"},
+  {w:"Vatten",ar:"فاتن",m:"ماء"},
+  {w:"Vän",ar:"فين",m:"صديق"},
+  {w:"Snälla",ar:"سنيلا",m:"من فضلك"},
+  {w:"God morgon",ar:"غود مورون",m:"صباح الخير"},
+  {w:"Hur mår du?",ar:"هور مور دو",m:"كيف حالك؟"},
+  {w:"Jag älskar dig",ar:"ياغ إلسكار داي",m:"أحبك"},
+  {w:"Ja",ar:"يا",m:"نعم"},
+  {w:"Nej",ar:"ناي",m:"لا"},
+  {w:"Hej då",ar:"هاي دو",m:"مع السلامة"},
+  {w:"Hur mycket kostar det?",ar:"هور ميكي كوستار دي",m:"بكم؟"}]
+};
+var LANG=LANG0;
+var LEVELS=[{k:'D',min:0},{k:'C',min:1500},{k:'B',min:4000},{k:'A',min:8000},{k:'S',min:14000}];
+function lvlInfo(t){t=t||0; var i=0; for(var j=0;j<LEVELS.length;j++){if(t>=LEVELS[j].min) i=j} var nx=LEVELS[i+1]; return {k:LEVELS[i].k,next:nx?nx.k:null,need:nx?nx.min-t:0}}
+var curLang='';
+var BKEY='iraq-quiz-best', cat='الكل', G=null, tm=null;
+function $(i){return document.getElementById(i)}
+function shuf(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t} return a}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function getBest(){try{return JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){return {}}}
+function setBest(v){try{localStorage.setItem(BKEY,JSON.stringify(v))}catch(e){}}
+function count(k){return k==='الكل'?Q.length:Q.filter(function(q){return q.c===k}).length}
+
+function home(){
+  clearInterval(tm); G=null;
+  screen='home'; GM=null; var b=getBest(), li=lvlInfo(b.total);
+  $('app').innerHTML=
+   '<div class="card">'+
+   '<div class="row" style="justify-content:space-between"><p class="welcome">'+esc(CFG.welcome)+'</p>'+(isOwner?'<button type="button" class="adm" id="admopen">المدير</button>':'')+'</div><h1>'+esc(CFG.name)+'</h1>'+
+   '<p class="sub">عشرة أسئلة، لكل سؤال '+TIME+' ثانية. كلما أجبت أسرع حصلت على نقاط أكثر.</p>'+
+   '<div class="cats" role="group" aria-label="اختيار الفئة">'+
+   CATS.map(function(c){return '<button type="button" class="cat" data-cat="'+c.k+'" aria-pressed="'+(c.k===cat)+'"><b>'+c.k+'</b><span>'+c.d+'</span></button>'}).join('')+
+   '</div>'+
+   '<div class="best"><span>رتبتك: <b>'+(adminOn&&isOwner?'المدير':li.k)+'</b>'+(adminOn&&isOwner?'':(li.next?' (باقي '+li.need+' نقطة للرتبة '+li.next+')':' (أعلى رتبة)'))+'</span><span>أعلى نتيجة: <b>'+(b.score||0)+'</b> نقطة</span></div>'+
+   '<div><button type="button" class="pri" id="go">ابدأ</button></div>'+
+   '<hr class="sep"><h2>تعلّم لغات العالم</h2><p class="sub">اختر لغة لترى الكلمات بالحروف اللاتينية والعربية مع المعنى، ثم اختبر نفسك.</p>'+
+   '<div class="cats" role="group" aria-label="اختيار اللغة">'+Object.keys(LANG).map(function(k){return '<button type="button" class="cat" data-lang="'+k+'"><b>'+k+'</b><span>'+LANG[k].length+' كلمة</span></button>'}).join('')+'</div>'+
+   '<hr class="sep"><h2>ألعاب أخرى</h2><div class="cats" role="group" aria-label="ألعاب أخرى">'+GAMES.map(function(g){return '<button type="button" class="cat" data-game="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span></button>'}).join('')+'</div>'+
+   '</div>';
+}
+
+var SKEY='iraq-quiz-seen';
+function getSeen(){try{return JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){return []}}
+function setSeen(v){try{localStorage.setItem(SKEY,JSON.stringify(v.slice(-300)))}catch(e){}}
+function start(){
+  var pool=cat.indexOf('لغة: ')===0?langQs(cat.slice(5)):(cat==='الكل'?Q:Q.filter(function(q){return q.c===cat}));
+  if(!pool.length){cat='الكل'; pool=Q}
+  var seen=getSeen(), fresh=pool.filter(function(q){return seen.indexOf(q.q)<0}), old=pool.filter(function(q){return seen.indexOf(q.q)>=0});
+  var pick10=shuf(fresh).concat(shuf(old)).slice(0,PER);
+  if(cat.indexOf('لغة: ')!==0){
+    var keys=pick10.map(function(q){return q.q});
+    if(fresh.length<=PER) seen=seen.filter(function(s){return !pool.some(function(q){return q.q===s})});
+    setSeen(seen.concat(keys));
+  }
+  G={list:pick10,i:0,score:0,ok:0,streak:0,maxStreak:0,locked:false};
+  ask();
+}
+function ask(){
+  var q=G.list[G.i];
+  screen='game'; G.perm=shuf([0,1,2,3]); G.locked=false; G.t0=Date.now();
+  $('app').innerHTML=
+   '<div class="card">'+
+   '<div class="top"><span>سؤال <b>'+(G.i+1)+'</b> من '+G.list.length+'</span><span>تتابع <b>'+G.streak+'</b></span><span>النقاط <b id="sc">'+G.score+'</b></span></div>'+
+   '<div class="tbar" id="tbar" aria-hidden="true"><i id="ti"></i></div>'+
+   '<span class="tag">'+esc(q.c)+'</span>'+
+   '<h2>'+esc(q.q)+'</h2>'+
+   '<div class="opts" id="opts">'+
+   G.perm.map(function(p,k){return '<button type="button" class="opt" data-k="'+k+'"><span>'+esc(q.o[p])+'</span><span class="m" aria-hidden="true"></span></button>'}).join('')+
+   '</div>'+
+   '<div class="fb" id="fb" role="status" aria-live="polite"></div>'+
+   '</div>';
+  clearInterval(tm);
+  tm=setInterval(tick,100);
+}
+function left(){return Math.max(0,TIME-(Date.now()-G.t0)/1000)}
+function tick(){
+  var l=left();
+  $('ti').style.width=(l/TIME*100)+'%';
+  $('tbar').className='tbar'+(l<=5?' low':'');
+  if(l<=0){clearInterval(tm); reveal(-1,0)}
+}
+function pick(k){if(G.locked) return; clearInterval(tm); reveal(k,left())}
+function reveal(k,l){
+  if(G.locked) return; G.locked=true;
+  var q=G.list[G.i], right=G.perm.indexOf(q.a), good=(k===right), gain=0;
+  var btns=document.querySelectorAll('.opt');
+  Array.prototype.forEach.call(btns,function(b,i){
+    b.disabled=true;
+    if(i===right){b.classList.add('ok'); b.querySelector('.m').textContent='✓'}
+    else if(i===k){b.classList.add('bad'); b.querySelector('.m').textContent='✗'}
+  });
+  if(good){
+    gain=100+Math.round(l*5); G.score+=gain; G.ok++; G.streak++; if(G.streak>G.maxStreak) G.maxStreak=G.streak;
+  } else G.streak=0;
+  $('sc').textContent=G.score;
+  var last=G.i>=G.list.length-1;
+  $('fb').innerHTML=
+   '<p class="res '+(good?'g':'b')+'">'+(good?'صح! +'+gain+' نقطة':(k<0?'انتهى الوقت.':'غلط.')+' الجواب: '+esc(q.o[q.a]))+'</p>'+
+   '<p class="sub">'+esc(q.e)+'</p>'+
+   '<div><button type="button" class="pri" id="nx">'+(last?'شوف النتيجة':'السؤال التالي')+'</button></div>';
+  $('nx').focus();
+}
+function next(){ if(G.i>=G.list.length-1) finish(); else {G.i++; ask()} }
+
+function finish(){
+  clearInterval(tm);
+  var n=G.list.length, ratio=G.ok/n*10, rank=RANKS[RANKS.length-1].t;
+  for(var i=0;i<RANKS.length;i++){ if(ratio>=RANKS[i].m){rank=RANKS[i].t; break} }
+  var grade=ratio>=9?'S':ratio>=7?'A':ratio>=5?'B':ratio>=3?'C':'D';
+  var b=getBest(), nb=false;
+  if(!b.score||G.score>b.score){b.score=G.score; nb=true}
+  b.total=(b.total||0)+G.score;
+  if(!b.correct||G.ok>b.correct){b.correct=G.ok}
+  setBest(b);
+  var share='جبت '+G.ok+' من '+n+' بلعبة «اتعلم» وطلعت «'+rank+'» (درجة '+grade+') بـ '+G.score+' نقطة. شكد تجيب أنت؟';
+  $('app').innerHTML=
+   '<div class="card">'+
+   '<p class="sub">نتيجتك في فئة «'+esc(cat)+'»</p>'+
+   '<div class="big">'+G.ok+' <span class="sub" style="font-size:.4em">من '+n+'</span></div>'+
+   '<div class="row"><span class="grade g'+grade+'" aria-label="الدرجة '+grade+'">'+grade+'</span><div class="rank">'+rank+'</div></div>'+
+   '<p>'+G.score+' نقطة'+(nb?' · رقم قياسي جديد':'')+' · أطول تتابع '+G.maxStreak+'</p>'+
+   '<div class="row"><button type="button" class="pri" id="again">العب مرة ثانية</button><button type="button" id="cats">غيّر الفئة</button><button type="button" id="cp">انسخ التحدي</button></div>'+
+   '<p class="sub">رتبتك الآن: <b>'+lvlInfo(b.total).k+'</b>'+(lvlInfo(b.total).next?' (باقي '+lvlInfo(b.total).need+' نقطة للرتبة '+lvlInfo(b.total).next+')':' (أعلى رتبة)')+'</p>'+
+   '<p class="note" id="cpn" role="status"></p>'+
+   '<textarea id="shr" readonly hidden aria-label="نص التحدي" style="font:inherit;width:100%;min-height:80px;direction:rtl">'+esc(share)+'</textarea>'+
+   '</div>';
+}
+function copyShare(){
+  var ta=$('shr'), note=$('cpn'), txt=ta.value;
+  function ok(){note.textContent='تم النسخ، أرسله لأصدقائك.'}
+  function fb(){ta.hidden=false; ta.focus(); ta.select(); note.textContent='حدد النص وانسخه يدوياً.'}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb)} else fb();
+}
+
+function learn(l){
+  curLang=l; screen='learn'; clearInterval(tm); var W=LANG[l];
+  $('app').innerHTML='<div class="card"><h2>'+esc(l)+'</h2><p class="sub">الكلمة بالحروف اللاتينية، ولفظها بالحروف العربية، ومعناها.</p>'+
+   '<div class="words">'+W.map(function(w){return '<div class="word"><div class="lat" dir="ltr">'+esc(w.w)+(w.n?'<span class="nat">'+esc(w.n)+'</span>':'')+'</div><div class="arp">'+esc(w.ar)+'</div><div class="mn">'+esc(w.m)+'</div></div>'}).join('')+'</div>'+
+   '<div class="row">'+(W.length>=4?'<button type="button" class="pri" id="lstart">اختبرني ('+Math.min(PER,W.length)+' أسئلة)</button>':'')+'<button type="button" id="cats">رجوع</button></div></div>';
+}
+function langQs(l){
+  var W=LANG[l];
+  return W.map(function(w){
+    var rest=shuf(W.filter(function(x){return x!==w&&x.m!==w.m&&x.w!==w.w})).slice(0,3); if(rest.length<3) return null; var e0=w.w+(w.n?' ('+w.n+')':'')+' تُلفظ «'+w.ar+'» ومعناها: '+w.m+'.';
+    if(Math.random()<0.5) return {c:'لغة: '+l,q:'كيف تقول «'+w.m+'» باللغة '+l+'؟',o:[w.w].concat(rest.map(function(x){return x.w})),a:0,e:e0};
+    var others=rest.map(function(x){return x.m});
+    return {c:'لغة: '+l,q:'ما معنى «'+w.w+'» ('+w.ar+')؟',o:[w.m].concat(others),a:0,e:w.w+(w.n?' ('+w.n+')':'')+' تُلفظ «'+w.ar+'» ومعناها: '+w.m+'.'};
+  }).filter(Boolean);
+}
+// ADMIN-BLOCK
+var ADM_CATS=['جغرافيا','تاريخ','أكل','ثقافة وأمثال','ألغاز'];
+function validQ(q){return q&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length===4&&q.a>=0&&q.a<4&&typeof q.c==='string'}
+function applyData(){
+  var hid=CFG.hidden||[];
+  Q=Q0.filter(function(q){return hid.indexOf(q.q)<0}).concat(CQ);
+  var L={}; Object.keys(LANG0).forEach(function(k){L[k]=LANG0[k].slice()});
+  CW.forEach(function(w){ if(!L[w.lang]) L[w.lang]=[]; L[w.lang].push(w) });
+  LANG=L;
+  TIME=Math.max(5,Math.min(60,+CFG.time||20)); PER=Math.max(3,Math.min(20,+CFG.per||10));
+  document.title=CFG.name;
+}
+function refresh(){
+  applyData();
+  if(screen==='home') home(); else if(screen==='admin') adminLists();
+}
+function makeLocalDB(){
+  var K='iraq-quiz-localdb', st={}, subs=[];
+  try{ st=JSON.parse(localStorage.getItem(K)||'{}')||{} }catch(e){ st={} }
+  function save(){ try{localStorage.setItem(K,JSON.stringify(st))}catch(e){} }
+  function notify(){ subs.slice().forEach(function(f){ try{f()}catch(e){} }) }
+  function cp(x){ return JSON.parse(JSON.stringify(x)) }
+  function sd(p){ var d=st[p]; return {exists:d!==undefined, id:p.split('/').pop(), metadata:{fromCache:false}, data:function(){return d===undefined?undefined:cp(d)}} }
+  function sc(c){ return {metadata:{fromCache:false}, docs:Object.keys(st).filter(function(k){return k.indexOf(c+'/')===0&&k.split('/').length===2}).map(sd)} }
+  function sub(make,ok){ var f=function(){ok(make())}; subs.push(f); setTimeout(f,0); return function(){subs=subs.filter(function(x){return x!==f})} }
+  return {
+    doc:function(p){ return {
+      set:async function(d){st[p]=cp(d); save(); notify()},
+      delete:async function(){delete st[p]; save(); notify()},
+      onSnapshot:function(ok){return sub(function(){return sd(p)},ok)} } },
+    collection:function(c){ return {
+      add:async function(d){var id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); st[c+'/'+id]=cp(d); save(); notify(); return {id:id}},
+      onSnapshot:function(ok){return sub(function(){return sc(c)},ok)} } }
+  };
+}
+async function initData(){
+  if(LOCAL){
+    try{ if(location.hash==='#admin') localStorage.setItem('iraq-quiz-owner','1') }catch(e){}
+    isOwner=true;
+    DB=makeLocalDB();
+  } else {
+    try{ var u=await claude.use('user'); isOwner=!!(u&&await u.isOwner()); }catch(e){ isOwner=false }
+    try{ DB=await claude.use('db') }catch(e){ DB=null }
+  }
+  if(DB){
+    DB.doc('config/main').onSnapshot(function(sn){
+      var d=sn.exists?sn.data():{};
+      CFG={name:d.name||'اتعلم',welcome:d.welcome||'مرحبا بك في موقع عبدالله',time:d.time||20,per:d.per||10,hidden:Array.isArray(d.hidden)?d.hidden.slice():[]};
+      refresh();
+    },function(){});
+    DB.collection('questions').onSnapshot(function(sn){
+      CQ=sn.docs.map(function(d){var x=Object.assign({},d.data()); x._id=d.id; return x}).filter(validQ); refresh();
+    },function(){});
+    DB.collection('words').onSnapshot(function(sn){
+      CW=sn.docs.map(function(d){var x=Object.assign({},d.data()); x._id=d.id; return x}).filter(function(x){return x.lang&&x.w&&x.ar&&x.m}); refresh();
+    },function(){});
+  }
+  if(DB){
+    var annBase=false, annLast=null;
+    DB.doc('announce/live').onSnapshot(function(sn){
+      if(sn.metadata&&sn.metadata.fromCache&&!annBase) return;
+      var d=sn.exists?sn.data():null, id=d&&d.id!=null?String(d.id):null;
+      if(!annBase){annBase=true; annLast=id; return}
+      if(id!==annLast){annLast=id; if(d&&typeof d.text==='string'&&d.text) flash(d.text)}
+    },function(){});
+  }
+  if(DB){
+    var ctBase=false, ctLast=null;
+    DB.doc('contest/live').onSnapshot(function(sn){
+      if(sn.metadata&&sn.metadata.fromCache&&!ctBase) return;
+      var d=sn.exists?sn.data():null, id=d&&d.id!=null?String(d.id):null;
+      if(!ctBase){ctBase=true; ctLast=id; return}
+      if(id===ctLast) return;
+      ctLast=id;
+      if(!d) return;
+      if(d.stop){ctHide(); return}
+      if(typeof d.q==='string'&&Array.isArray(d.o)&&d.o.length===4&&d.a>=0&&d.a<4) ctShow(d);
+    },function(){});
+  }
+  if(isOwner&&screen==='home') home();
+}
+function amsg(t,ok){var m=$('amsg'); if(m){m.textContent=t||''; m.className='msg'+(ok?' ok':'')}}
+function errText(e){return e&&e.code==='invalid_argument'?'لا تملك صلاحية الكتابة. افتح الصفحة بحساب المالك.':'تعذّر الحفظ الآن، حاول مرة ثانية.'}
+function guard(){ if(!adminOn||!isOwner){amsg('سجّل دخول المدير أولاً.'); return false} if(!DB){amsg('لا يوجد اتصال بالتخزين.'); return false} return true }
+
+function adminGate(){
+  screen='admin'; clearInterval(tm);
+  $('app').innerHTML='<div class="card"><h2>دخول المدير</h2><p class="sub">اكتب رمز المدير للمتابعة.</p><div class="row"><input type="password" id="acode" class="fld" style="max-width:220px" inputmode="numeric" autocomplete="off" aria-label="رمز المدير"><button type="button" class="pri" id="agate">دخول</button><button type="button" id="aback">رجوع</button></div><p class="msg" id="amsg" role="status"></p></div>';
+  $('acode').focus();
+}
+function tryCode(){
+  var now=Date.now();
+  if(now<lockUntil){amsg('انتظر قليلاً ثم أعد المحاولة.'); return}
+  if($('acode').value.trim()==='7766'){adminOn=true; tries=0; adminView('set')}
+  else{tries++; if(tries>=5){lockUntil=now+30000; tries=0} amsg('الرمز غير صحيح.')}
+}
+function adminView(tab){
+  screen='admin'; atab=tab||atab; clearInterval(tm);
+  var tabs=[['set','الإعدادات'],['q','الأسئلة'],['w','الكلمات'],['a','رسالة للشاشة'],['c','مسابقة مباشرة'],['b','نسخة احتياطية'],['v','عدد الزوار']];
+  $('app').innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><h2>لوحة المدير</h2><button type="button" id="aexit">خروج</button></div>'+
+   '<div class="tabs" role="group" aria-label="أقسام لوحة المدير">'+tabs.map(function(t){return '<button type="button" class="tab" data-tab="'+t[0]+'" aria-pressed="'+(t[0]===atab)+'">'+t[1]+'</button>'}).join('')+'</div>'+
+   (LOCAL?'<p class="msg">التغييرات تُحفظ على هذا الجهاز وهذا المتصفح فقط.</p>':(DB?'':'<p class="msg">لا يوجد اتصال بالتخزين، لن تُحفظ التغييرات.</p>'))+
+   '<div id="abody" class="abody"></div><p class="msg" id="amsg" role="status"></p></div>';
+  if(atab==='set') setForm(); else if(atab==='q') qForm(); else if(atab==='a') annForm(); else if(atab==='c') contForm(); else if(atab==='b') bakForm(); else if(atab==='v') visForm(); else wForm();
+}
+function visForm(){
+  $('abody').innerHTML='<h3>عدد الزوار</h3>'+
+   '<p class="sub">يُحسب عدد من فتح الموقع، ومن أي دولة ومتصفح، عن طريق خدمة GoatCounter. زياراتك أنت من جهازك لا تُحسب.</p>'+
+   '<div><a class="pri" style="display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none" href="https://atalam.goatcounter.com" target="_blank" rel="noopener">افتح الإحصائيات</a></div>'+
+   '<p class="sub">يطلب منك تسجيل الدخول بحساب GoatCounter الذي أنشأته.</p>';
+}
+function setForm(){
+  $('abody').innerHTML=
+   '<label class="f2" for="aname">اسم الموقع<input class="fld" type="text" id="aname" autocomplete="off"></label>'+
+   '<label class="f2" for="awel">رسالة الترحيب<input class="fld" type="text" id="awel" autocomplete="off"></label>'+
+   '<div class="row"><label class="f2" for="atime">زمن كل سؤال (ثانية)<input class="fld" type="number" id="atime" min="5" max="60"></label><label class="f2" for="aper">عدد أسئلة الجولة<input class="fld" type="number" id="aper" min="3" max="20"></label></div>'+
+   '<div class="row"><button type="button" class="pri" id="asave">حفظ الإعدادات</button><button type="button" id="areset">مسح نتائجي على هذا الجهاز</button></div>';
+  $('aname').value=CFG.name; $('awel').value=CFG.welcome; $('atime').value=TIME; $('aper').value=PER;
+}
+async function saveCfg(next,okMsg){
+  if(!guard()) return;
+  try{
+    await DB.doc('config/main').set(next);
+    CFG=next; applyData();
+    amsg(okMsg||'تم الحفظ.',true);
+  }catch(e){amsg(errText(e))}
+}
+function saveSettings(){
+  var name=$('aname').value.trim()||'اتعلم', wel=$('awel').value.trim(), t=Math.max(5,Math.min(60,+$('atime').value||20)), p=Math.max(3,Math.min(20,+$('aper').value||10));
+  saveCfg({name:name,welcome:wel,time:t,per:p,hidden:(CFG.hidden||[]).slice()},'تم حفظ الإعدادات.');
+}
+function qForm(){
+  qEdit=null;
+  $('abody').innerHTML=
+   '<h3>إضافة سؤال</h3>'+
+   '<label class="f2" for="qcat">الفئة<select class="fld" id="qcat">'+ADM_CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></label>'+
+   '<label class="f2" for="qq">نص السؤال<input class="fld" type="text" id="qq" autocomplete="off"></label>'+
+   '<p class="sub" style="font-size:.9rem">اكتب أربعة خيارات وحدّد الدائرة بجانب الجواب الصحيح.</p>'+
+   [0,1,2,3].map(function(i){return '<div class="orow"><input type="radio" name="qc" value="'+i+'" id="qr'+i+'"'+(i===0?' checked':'')+' aria-label="الخيار '+(i+1)+' هو الصحيح"><input class="fld" type="text" id="qo'+i+'" placeholder="الخيار '+(i+1)+'" autocomplete="off"></div>'}).join('')+
+   '<label class="f2" for="qe">شرح قصير بعد الإجابة (اختياري)<input class="fld" type="text" id="qe" autocomplete="off"></label>'+
+   '<div><button type="button" class="pri" id="qadd">أضف السؤال</button></div>'+
+   '<div class="row"><button type="button" id="qcancel" hidden>إلغاء التعديل</button></div>'+
+   '<hr class="sep"><h3>إضافة عدة أسئلة دفعة واحدة</h3>'+
+   '<p class="sub" style="font-size:.9rem">اكتب سطراً لكل سؤال بهذه الصيغة: الفئة | السؤال | خيار1 | خيار2 | خيار3 | خيار4 | رقم الصحيح من 1 إلى 4 | شرح اختياري. الفئات المتاحة: جغرافيا، تاريخ، أكل، ثقافة وأمثال، ألغاز.</p>'+
+   '<textarea class="fld" id="qbulk" rows="6" aria-label="أسئلة متعددة"></textarea>'+
+   '<div><button type="button" id="qbulkgo">أضف الأسئلة</button></div>'+
+   '<hr class="sep"><h3 id="qcount"></h3>'+
+   '<label class="f2" for="qf">عرض<select class="fld" id="qf"><option value="all">الكل</option><option value="cu">المضافة</option><option value="hid">المخفية</option>'+ADM_CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></label>'+
+   '<div class="alist" id="qlist"></div>';
+  qRows();
+}
+function qRows(){
+  var f=($('qf')&&$('qf').value)||'all', hid=CFG.hidden||[], out=[];
+  Q0.forEach(function(q,i){var h=hid.indexOf(q.q)>=0; out.push({q:q,h:h,t:'bi',k:i})});
+  CQ.forEach(function(q){out.push({q:q,h:false,t:'cu',k:q._id})});
+  out=out.filter(function(r){ if(f==='all') return true; if(f==='hid') return r.h; if(f==='cu') return r.t==='cu'; return r.q.c===f });
+  $('qcount').textContent='الأسئلة ('+out.length+')';
+  $('qlist').innerHTML=out.map(function(r){
+    var act=r.t==='cu'?'<button type="button" data-qact="del" data-k="'+esc(r.k)+'">حذف</button>':(r.h?'<button type="button" data-qact="show" data-k="'+r.k+'">إظهار</button>':'<button type="button" data-qact="hide" data-k="'+r.k+'">إخفاء</button>');
+    return '<div class="arow'+(r.h?' off':'')+'"><div class="at"><span class="tag">'+esc(r.q.c)+(r.t==='cu'?' · مضاف':'')+'</span><br>'+esc(r.q.q)+'</div>'+'<div class="row" style="flex:none; flex-wrap:nowrap; gap:6px">'+(r.h?'':'<button type="button" data-qact="'+(r.t==='cu'?'edit':'editbi')+'" data-k="'+esc(r.k)+'">تعديل</button>')+act+'</div></div>';
+  }).join('')||'<p class="sub">لا توجد أسئلة هنا.</p>';
+}
+async function addQ(){
+  if(!guard()) return;
+  var c=$('qcat').value, q=$('qq').value.trim(), o=[0,1,2,3].map(function(i){return $('qo'+i).value.trim()}), a=+document.querySelector('input[name=qc]:checked').value, e=$('qe').value.trim();
+  if(!q||o.some(function(x){return !x})){amsg('اكتب السؤال والخيارات الأربعة.'); return}
+  if(new Set(o).size<4){amsg('يجب أن تكون الخيارات الأربعة مختلفة.'); return}
+  try{
+    var obj={c:c,q:q,o:o,a:a,e:e};
+    if(qEdit&&qEdit.id){ await DB.doc('questions/'+qEdit.id).set(obj) }
+    else {
+      await DB.collection('questions').add(obj);
+      if(qEdit&&qEdit.hide){
+        var hid=(CFG.hidden||[]).filter(function(x){return x!==qEdit.hide}); hid.push(qEdit.hide);
+        await saveCfg({name:CFG.name,welcome:CFG.welcome,time:TIME,per:PER,hidden:hid},'');
+      }
+    }
+    ['qq','qo0','qo1','qo2','qo3','qe'].forEach(function(i){$(i).value=''});
+    amsg(qEdit?'تم حفظ التعديل.':'تمت إضافة السؤال.',true); qEdit=null; $('qadd').textContent='أضف السؤال'; $('qcancel').hidden=true;
+  }catch(err){amsg(errText(err))}
+}
+async function qAction(act,k){
+  if(!guard()) return;
+  try{
+    if(act==='edit'||act==='editbi'){
+      var src=act==='edit'?CQ.filter(function(x){return x._id===k})[0]:Q0[+k];
+      if(!src) return;
+      qEdit={id:act==='edit'?k:null,hide:act==='editbi'?src.q:null};
+      $('qcat').value=src.c; $('qq').value=src.q; $('qe').value=src.e||'';
+      [0,1,2,3].forEach(function(i){$('qo'+i).value=src.o[i]});
+      document.querySelector('input[name=qc][value="'+src.a+'"]').checked=true;
+      $('qadd').textContent='احفظ التعديل'; $('qcancel').hidden=false;
+      amsg(act==='edit'?'غيّر ما تريد ثم اضغط «احفظ التعديل».':'سيُحفظ كسؤال جديد ويُخفى الأصل.',true);
+      $('qq').scrollIntoView({block:'center'}); $('qq').focus(); return;
+    }
+    if(act==='del'){ await DB.doc('questions/'+k).delete(); amsg('تم حذف السؤال.',true); return }
+    var qt=Q0[+k]&&Q0[+k].q; if(!qt) return;
+    var hid=(CFG.hidden||[]).filter(function(x){return x!==qt});
+    if(act==='hide') hid.push(qt);
+    await saveCfg({name:CFG.name,welcome:CFG.welcome,time:TIME,per:PER,hidden:hid},act==='hide'?'تم إخفاء السؤال.':'تم إظهار السؤال.');
+    qRows();
+  }catch(err){amsg(errText(err))}
+}
+function wForm(){
+  $('abody').innerHTML=
+   '<h3>إضافة كلمة</h3>'+
+   '<label class="f2" for="wl">اللغة (اكتب لغة جديدة لتظهر في الموقع)<input class="fld" type="text" id="wl" list="wlangs" autocomplete="off"></label>'+
+   '<datalist id="wlangs">'+Object.keys(LANG).map(function(k){return '<option value="'+esc(k)+'">'}).join('')+'</datalist>'+
+   '<div class="row"><label class="f2" for="ww">الكلمة بالحروف اللاتينية<input class="fld" type="text" id="ww" dir="ltr" autocomplete="off"></label><label class="f2" for="wn">كتابتها الأصلية (اختياري)<input class="fld" type="text" id="wn" autocomplete="off"></label></div>'+
+   '<div class="row"><label class="f2" for="war">لفظها بالعربي<input class="fld" type="text" id="war" autocomplete="off"></label><label class="f2" for="wm">المعنى<input class="fld" type="text" id="wm" autocomplete="off"></label></div>'+
+   '<div><button type="button" class="pri" id="wadd">أضف الكلمة</button></div>'+
+   '<hr class="sep"><h3 id="wcount"></h3><div class="alist" id="wlist"></div>';
+  wRows();
+}
+function wRows(){
+  $('wcount').textContent='الكلمات المضافة ('+CW.length+')';
+  $('wlist').innerHTML=CW.map(function(w){
+    return '<div class="arow"><div class="at"><span class="tag">'+esc(w.lang)+'</span><br><span dir="ltr">'+esc(w.w)+'</span> · '+esc(w.ar)+' · '+esc(w.m)+'</div><button type="button" data-wdel="'+esc(w._id)+'">حذف</button></div>';
+  }).join('')||'<p class="sub">لم تضف كلمات بعد.</p>';
+}
+async function addW(){
+  if(!guard()) return;
+  var lang=$('wl').value.trim(), w=$('ww').value.trim(), n=$('wn').value.trim(), ar=$('war').value.trim(), m=$('wm').value.trim();
+  if(!lang||!w||!ar||!m){amsg('اكتب اللغة والكلمة ولفظها بالعربي ومعناها.'); return}
+  try{
+    await DB.collection('words').add({lang:lang,w:w,n:n,ar:ar,m:m});
+    ['ww','wn','war','wm'].forEach(function(i){$(i).value=''});
+    amsg('تمت إضافة الكلمة.',true);
+  }catch(err){amsg(errText(err))}
+}
+// GAMES-BLOCK
+var GAMES=[['mem','ذاكرة اللغات','طابق الكلمة بمعناها'],['scr','ترتيب الحروف','أسماء ومعالم عراقية'],['tf','صح أم خطأ','سباق 45 ثانية']];
+var GM=null;
+function startGame(t){
+  clearInterval(tm); screen='game2';
+  if(t==='mem') memStart(); else if(t==='scr') scrStart(); else tfStart();
+}
+function gameEnd(name,title,score,line){
+  clearInterval(tm);
+  if(GM) GM.over=true;
+  var b=getBest(), best=(b.games&&b.games[name])||0, nb=score>best;
+  b.games=b.games||{}; if(nb) b.games[name]=score; b.total=(b.total||0)+score; setBest(b);
+  $('app').innerHTML='<div class="card"><p class="sub">'+esc(title)+'</p><div class="big">'+score+' <span class="sub" style="font-size:.4em">نقطة</span></div><p>'+esc(line)+(nb?' · رقم قياسي جديد':'')+'</p><p class="sub">أعلى نتيجة: '+Math.max(best,score)+'</p><div class="row"><button type="button" class="pri" data-game="'+name+'">العب مرة ثانية</button><button type="button" id="cats">الرئيسية</button></div></div>';
+}
+
+// ذاكرة اللغات
+function memStart(){
+  var langs=Object.keys(LANG).filter(function(k){return LANG[k].length>=6});
+  var l=langs[Math.floor(Math.random()*langs.length)], W=shuf(LANG[l]).slice(0,6), cards=[];
+  W.forEach(function(w,i){cards.push({p:i,t:'w',w:w}); cards.push({p:i,t:'m',w:w})});
+  GM={type:'mem',lang:l,cards:shuf(cards),up:[],done:{},moves:0,lock:false,t0:Date.now()};
+  memDraw();
+}
+function memDraw(){
+  var g=GM, h='';
+  g.cards.forEach(function(c,i){
+    var show=g.done[c.p]||g.up.indexOf(i)>=0;
+    var face=c.t==='w'?'<b dir="ltr">'+esc(c.w.w)+'</b><small>'+esc(c.w.ar)+'</small>':'<b>'+esc(c.w.m)+'</b>';
+    h+='<button type="button" class="mc'+(g.done[c.p]?' ok':(show?' up':''))+'" data-card="'+i+'"'+(show?' disabled':'')+' aria-label="'+(show?'بطاقة مكشوفة':'بطاقة مغلقة')+'">'+(show?face:'؟')+'</button>';
+  });
+  $('app').innerHTML='<div class="card"><div class="top"><span>اللغة <b>'+esc(g.lang)+'</b></span><span>الحركات <b>'+g.moves+'</b></span></div><h2>طابق الكلمة مع معناها</h2><div class="mem">'+h+'</div><div class="row"><button type="button" id="cats">رجوع</button></div></div>';
+}
+function memClick(i){
+  var g=GM; if(g.lock||g.over||g.done[g.cards[i].p]||g.up.indexOf(i)>=0) return;
+  g.up.push(i);
+  if(g.up.length<2){memDraw(); return}
+  g.moves++;
+  var a=g.cards[g.up[0]], b=g.cards[g.up[1]];
+  if(a.p===b.p){
+    g.done[a.p]=1; g.up=[]; memDraw();
+    if(Object.keys(g.done).length===6){
+      var secs=Math.round((Date.now()-g.t0)/1000);
+      gameEnd('mem','ذاكرة اللغات · '+g.lang,Math.max(100,1000-g.moves*30-secs*3),g.moves+' حركة في '+secs+' ثانية');
+    }
+  } else {
+    g.lock=true; memDraw();
+    setTimeout(function(){ g.up=[]; g.lock=false; if(GM===g&&screen==='game2'&&!g.over) memDraw() },900);
+  }
+}
+
+// ترتيب الحروف
+var SW=[['بغداد','عاصمة العراق'],['البصرة','ثغر العراق الباسم'],['الموصل','أم الربيعين'],['أربيل','عاصمة إقليم كردستان'],['كربلاء','محافظة عراقية'],['النجف','محافظة عراقية'],['دجلة','نهر عراقي'],['الفرات','نهر عراقي'],['نخلة','شجرة التمر'],['القيمر','يؤكل في الفطور'],['المسگوف','سمك مشوي'],['الدينار','عملة العراق'],['سامراء','فيها المنارة الملوية'],['بابل','فيها الحدائق المعلقة'],['الأهوار','في جنوب العراق'],['السنطور','آلة موسيقية عراقية']];
+function scrStart(){ GM={type:'scr',list:shuf(SW).slice(0,8),i:0,score:0,ok:0}; scrAsk() }
+function scrAsk(){
+  var g=GM, w=g.list[g.i][0], s=Array.from(w), n=0;
+  do{s=shuf(s)}while(s.join('')===w&&n++<10);
+  g.word=w; g.letters=s; g.pick=[]; g.t0=Date.now(); g.locked=false; g.msg='';
+  clearInterval(tm); tm=setInterval(scrTick,200);
+  scrDraw();
+}
+function scrLeft(){return Math.max(0,30-(Date.now()-GM.t0)/1000)}
+function scrDraw(){
+  var g=GM;
+  $('app').innerHTML='<div class="card"><div class="top"><span>كلمة <b>'+(g.i+1)+'</b> من '+g.list.length+'</span><span>النقاط <b>'+g.score+'</b></span></div>'+
+   '<div class="tbar" id="tbar" aria-hidden="true"><i id="ti" style="width:'+(scrLeft()/30*100)+'%"></i></div>'+
+   '<h2>رتّب الحروف</h2><p class="sub">'+esc(g.list[g.i][1])+'</p>'+
+   '<div class="ans" id="ans">'+esc(g.pick.map(function(k){return g.letters[k]}).join(''))+'</div>'+
+   '<p class="msg" id="smsg" role="status">'+esc(g.msg)+'</p>'+
+   '<div class="tiles">'+g.letters.map(function(c,k){return '<button type="button" class="lt" data-sl="'+k+'"'+(g.pick.indexOf(k)>=0?' disabled':'')+'>'+esc(c)+'</button>'}).join('')+'</div>'+
+   '<div class="row"><button type="button" data-sact="undo">امسح حرفاً</button><button type="button" data-sact="skip">تخطَّ</button><button type="button" id="cats">رجوع</button></div></div>';
+}
+function scrTick(){
+  var g=GM; if(!g||g.type!=='scr'||g.over||g.locked){return}
+  var l=scrLeft(), ti=$('ti');
+  if(ti){ti.style.width=(l/30*100)+'%'; $('tbar').className='tbar'+(l<=5?' low':'')}
+  if(l<=0) scrNext(false,0);
+}
+function scrLetter(k){
+  var g=GM; if(g.locked||g.over||g.pick.indexOf(k)>=0) return;
+  g.pick.push(k); g.msg='';
+  if(g.pick.length<g.letters.length){scrDraw(); return}
+  var guess=g.pick.map(function(x){return g.letters[x]}).join('');
+  if(guess===g.word) scrNext(true,scrLeft());
+  else {g.pick=[]; g.msg='غير صحيح، حاول مرة ثانية.'; scrDraw()}
+}
+function scrNext(ok,l){
+  var g=GM; if(g.locked||g.over) return; g.locked=true; clearInterval(tm);
+  if(ok){g.score+=100+Math.round(l*3); g.ok++}
+  scrDraw();
+  var a=$('ans'); a.textContent=g.word; a.className='ans '+(ok?'ok':'bad');
+  $('smsg').textContent=ok?'صح!':'الكلمة كانت: '+g.word;
+  $('smsg').className='msg'+(ok?' ok':'');
+  setTimeout(function(){
+    if(GM!==g||screen!=='game2'||g.over) return;
+    if(g.i>=g.list.length-1) gameEnd('scr','ترتيب الحروف',g.score,g.ok+' من '+g.list.length+' كلمات');
+    else {g.i++; scrAsk()}
+  },1000);
+}
+
+// صح أم خطأ
+function tfStart(){
+  GM={type:'tf',score:0,ok:0,bad:0,streak:0,t0:Date.now(),locked:false};
+  clearInterval(tm); tm=setInterval(tfTick,100); tfAsk();
+}
+function tfLeft(){return Math.max(0,45-(Date.now()-GM.t0)/1000)}
+function tfAsk(){
+  var g=GM, q=Q[Math.floor(Math.random()*Q.length)], truth=Math.random()<0.5;
+  var wrong=q.o.filter(function(x,i){return i!==q.a});
+  g.cur={q:q,truth:truth,shown:truth?q.o[q.a]:wrong[Math.floor(Math.random()*wrong.length)]};
+  g.locked=false;
+  $('app').innerHTML='<div class="card"><div class="top"><span>صحيحة <b>'+g.ok+'</b></span><span>النقاط <b>'+g.score+'</b></span><span>الوقت <b id="tft">'+Math.ceil(tfLeft())+'</b></span></div>'+
+   '<div class="tbar" id="tbar" aria-hidden="true"><i id="ti" style="width:'+(tfLeft()/45*100)+'%"></i></div>'+
+   '<h2>هل هذه الإجابة صحيحة؟</h2><p class="tfq">'+esc(q.q)+'</p><p class="tfa">الإجابة: «'+esc(g.cur.shown)+'»</p>'+
+   '<div class="two"><button type="button" class="tfb yes" data-tf="1">صح</button><button type="button" class="tfb no" data-tf="0">خطأ</button></div>'+
+   '<p class="msg" id="smsg" role="status"></p><div class="row"><button type="button" id="cats">رجوع</button></div></div>';
+}
+function tfTick(){
+  var g=GM; if(!g||g.type!=='tf'||g.over){clearInterval(tm); return}
+  var l=tfLeft(), ti=$('ti'), tt=$('tft');
+  if(ti){ti.style.width=(l/45*100)+'%'; $('tbar').className='tbar'+(l<=10?' low':'')}
+  if(tt) tt.textContent=Math.ceil(l);
+  if(l<=0) gameEnd('tf','سباق صح أم خطأ',g.score,g.ok+' إجابة صحيحة و'+g.bad+' خاطئة');
+}
+function tfPick(v){
+  var g=GM; if(g.locked||g.over) return; g.locked=true;
+  var good=(v===g.cur.truth), m=$('smsg');
+  if(good){g.score+=100+10*Math.min(g.streak,10); g.ok++; g.streak++; m.textContent='صح!'; m.className='msg ok'}
+  else{g.score=Math.max(0,g.score-50); g.bad++; g.streak=0; m.textContent='غلط. الجواب الصحيح: '+g.cur.q.o[g.cur.q.a]; m.className='msg'}
+  setTimeout(function(){ if(GM===g&&screen==='game2'&&!g.over) tfAsk() },good?350:1100);
+}
+function gameClick(t){
+  if(t.dataset.game){startGame(t.dataset.game); return true}
+  if(!GM) return false;
+  if(t.dataset.card!==undefined&&GM.type==='mem'){memClick(+t.dataset.card); return true}
+  if(t.dataset.sl!==undefined&&GM.type==='scr'){scrLetter(+t.dataset.sl); return true}
+  if(t.dataset.sact&&GM.type==='scr'){ if(t.dataset.sact==='undo'&&!GM.locked){GM.pick.pop(); GM.msg=''; scrDraw()} else if(t.dataset.sact==='skip') scrNext(false,0); return true }
+  if(t.dataset.tf!==undefined&&GM.type==='tf'){tfPick(t.dataset.tf==='1'); return true}
+  return false;
+}
+// ADMIN2-BLOCK
+var qEdit=null, ctT=null, ctCur=null;
+async function bulkQ(){
+  if(!guard()) return;
+  var lines=($('qbulk').value||'').split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,100);
+  if(!lines.length){amsg('اكتب سطراً واحداً على الأقل.'); return}
+  var ok=0, bad=[];
+  for(var i=0;i<lines.length;i++){
+    var p=lines[i].split('|').map(function(x){return x.trim()});
+    var o=p.slice(2,6), a=(+p[6])-1;
+    if(p.length<7||ADM_CATS.indexOf(p[0])<0||!p[1]||o.some(function(x){return !x})||new Set(o).size<4||!(a>=0&&a<4)){bad.push(i+1); continue}
+    try{ await DB.collection('questions').add({c:p[0],q:p[1],o:o,a:a,e:p[7]||''}); ok++ }catch(e){amsg(errText(e)); return}
+  }
+  if(ok) $('qbulk').value='';
+  amsg('تمت إضافة '+ok+' سؤالاً'+(bad.length?'، وتم تخطي الأسطر: '+bad.join('، ')+' (صيغتها غير صحيحة).':'.'),ok>0&&!bad.length);
+}
+function contForm(){
+  $('abody').innerHTML=
+   '<h3>مسابقة مباشرة</h3>'+
+   '<p class="sub">يظهر السؤال فوراً عند كل من يفتح الموقع الآن، ويجيبون قبل انتهاء العدّاد، ثم يظهر لهم الجواب الصحيح. لا يراه من يفتح الموقع بعد ذلك.</p>'+
+   '<label class="f2" for="ctq">السؤال<input class="fld" type="text" id="ctq" autocomplete="off"></label>'+
+   [0,1,2,3].map(function(i){return '<div class="orow"><input type="radio" name="ctc" value="'+i+'" id="ctr'+i+'"'+(i===0?' checked':'')+' aria-label="الخيار '+(i+1)+' هو الصحيح"><input class="fld" type="text" id="cto'+i+'" placeholder="الخيار '+(i+1)+'" autocomplete="off"></div>'}).join('')+
+   '<label class="f2" for="ctsecs">مدة الإجابة (ثانية)<input class="fld" type="number" id="ctsecs" min="5" max="60" value="20"></label>'+
+   '<div class="row"><button type="button" class="pri" id="ctstart">ابدأ المسابقة</button><button type="button" id="ctstop">أوقف المسابقة</button></div>';
+}
+async function sendContest(stop){
+  if(!guard()) return;
+  try{
+    if(stop){ await DB.doc('contest/live').set({id:Date.now(),stop:true}); amsg('تم إيقاف المسابقة.',true); return }
+    var q=$('ctq').value.trim(), o=[0,1,2,3].map(function(i){return $('cto'+i).value.trim()}), a=+document.querySelector('input[name=ctc]:checked').value, secs=Math.max(5,Math.min(60,+$('ctsecs').value||20));
+    if(!q||o.some(function(x){return !x})){amsg('اكتب السؤال والخيارات الأربعة.'); return}
+    if(new Set(o).size<4){amsg('يجب أن تكون الخيارات مختلفة.'); return}
+    await DB.doc('contest/live').set({id:Date.now(),q:q,o:o,a:a,secs:secs});
+    amsg('بدأت المسابقة وستنتهي بعد '+secs+' ثانية.',true);
+  }catch(e){amsg(errText(e))}
+}
+function ctHide(){ clearInterval(ctT); ctCur=null; var c=$('contest'); if(c){c.hidden=true; c.innerHTML=''} }
+function ctShow(d){
+  ctHide();
+  ctCur={id:d.id,a:d.a,o:d.o,pick:-1,t0:Date.now(),secs:d.secs||20,over:false};
+  var c=$('contest'); c.hidden=false;
+  c.innerHTML='<div class="cwrap"><div class="card"><div class="row" style="justify-content:space-between"><span class="tag">مسابقة مباشرة</span>'+(isOwner?'<button type="button" id="ctclose">إغلاق</button>':'')+'</div>'+
+   '<div class="tbar" id="ctbar" aria-hidden="true"><i id="cti"></i></div><h2>'+esc(d.q)+'</h2>'+
+   '<div class="opts">'+d.o.map(function(x,k){return '<button type="button" class="opt" data-ct="'+k+'"><span>'+esc(x)+'</span><span class="m" aria-hidden="true"></span></button>'}).join('')+'</div>'+
+   '<p class="msg" id="ctmsg" role="status"></p></div></div>';
+  ctT=setInterval(ctTick,100);
+}
+function ctTick(){
+  var c=ctCur; if(!c){clearInterval(ctT); return}
+  var l=Math.max(0,c.secs-(Date.now()-c.t0)/1000), ti=$('cti');
+  if(ti){ti.style.width=(l/c.secs*100)+'%'; $('ctbar').className='tbar'+(l<=5?' low':'')}
+  if(l<=0) ctReveal();
+}
+function ctPick(k){
+  var c=ctCur; if(!c||c.over||c.pick>=0) return;
+  c.pick=k;
+  Array.prototype.forEach.call(document.querySelectorAll('#contest .opt'),function(b,i){b.disabled=true; if(i===k) b.classList.add('sel')});
+  $('ctmsg').textContent='تم تسجيل جوابك، انتظر النتيجة.'; $('ctmsg').className='msg ok';
+}
+function ctReveal(){
+  var c=ctCur; if(!c||c.over) return;
+  clearInterval(ctT); c.over=true;
+  Array.prototype.forEach.call(document.querySelectorAll('#contest .opt'),function(b,i){
+    b.disabled=true; b.classList.remove('sel');
+    if(i===c.a){b.classList.add('ok'); b.querySelector('.m').textContent='✓'}
+    else if(i===c.pick){b.classList.add('bad'); b.querySelector('.m').textContent='✗'}
+  });
+  var m=$('ctmsg'), good=c.pick===c.a;
+  m.textContent=c.pick<0?'انتهى الوقت. الجواب الصحيح: '+c.o[c.a]:(good?'أحسنت! جوابك صحيح.':'جوابك غير صحيح. الجواب الصحيح: '+c.o[c.a]);
+  m.className='msg'+(good?' ok':'');
+  var id=c.id; setTimeout(function(){ if(ctCur&&ctCur.id===id) ctHide() },7000);
+}
+function contestClick(t){
+  if(t.dataset.ct!==undefined){ctPick(+t.dataset.ct); return true}
+  if(t.id==='ctclose'){ctHide(); return true}
+  return false;
+}
+function bakForm(){
+  $('abody').innerHTML=
+   '<h3>نسخة احتياطية</h3>'+
+   '<p class="sub">تنزّل كل ما أضفته (الأسئلة والكلمات والإعدادات) في ملف، وتستطيع استرجاعه لاحقاً. الاسترجاع يضيف ما لم يكن موجوداً ولا يحذف شيئاً.</p>'+
+   '<div><button type="button" class="pri" id="bakdl">نزّل نسخة احتياطية</button></div>'+
+   '<hr class="sep"><h3>استرجاع من ملف</h3>'+
+   '<label class="f2" for="bakfile">ملف النسخة (JSON)<input class="fld" type="file" id="bakfile" accept=".json,application/json"></label>'+
+   '<div><button type="button" id="bakrestore">استرجع</button></div>';
+}
+async function bakDownload(){
+  var dl=null;
+  if(LOCAL){ dl={save:async function(o){var b=new Blob([o.data],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}} }
+  else { try{dl=await claude.use('downloads')}catch(e){} }
+  if(!dl){amsg('التنزيل غير متاح في هذا العرض.'); return}
+  var data={v:1,config:{name:CFG.name,welcome:CFG.welcome,time:TIME,per:PER,hidden:CFG.hidden||[]},
+    questions:CQ.map(function(x){return {c:x.c,q:x.q,o:x.o,a:x.a,e:x.e||''}}),
+    words:CW.map(function(x){return {lang:x.lang,w:x.w,n:x.n||'',ar:x.ar,m:x.m}})};
+  try{ await dl.save({filename:'atalam-backup.json',data:JSON.stringify(data,null,1)}); amsg('تم تجهيز النسخة.',true) }
+  catch(e){ amsg(e&&e.code==='declined'?'أُلغي التنزيل.':'تعذّر التنزيل.') }
+}
+async function bakRestore(){
+  if(!guard()) return;
+  var f=$('bakfile').files&&$('bakfile').files[0];
+  if(!f){amsg('اختر ملف النسخة أولاً.'); return}
+  var d; try{d=JSON.parse(await f.text())}catch(e){amsg('الملف غير صالح.'); return}
+  if(!d||typeof d!=='object'){amsg('الملف غير صالح.'); return}
+  var nq=0, nw=0, haveQ={}, haveW={};
+  CQ.forEach(function(x){haveQ[x.q]=1}); CW.forEach(function(x){haveW[x.lang+'|'+x.w]=1});
+  try{
+    if(d.config&&typeof d.config==='object'){
+      var c=d.config;
+      await saveCfg({name:String(c.name||CFG.name),welcome:String(c.welcome||CFG.welcome),time:+c.time||TIME,per:+c.per||PER,hidden:Array.isArray(c.hidden)?c.hidden.map(String):(CFG.hidden||[])},'');
+    }
+    var qs=Array.isArray(d.questions)?d.questions.slice(0,500):[];
+    for(var i=0;i<qs.length;i++){
+      var x=qs[i];
+      if(validQ(x)&&!haveQ[x.q]){ await DB.collection('questions').add({c:x.c,q:x.q,o:x.o.map(String),a:x.a,e:String(x.e||'')}); haveQ[x.q]=1; nq++ }
+    }
+    var ws=Array.isArray(d.words)?d.words.slice(0,500):[];
+    for(var j=0;j<ws.length;j++){
+      var w=ws[j];
+      if(w&&w.lang&&w.w&&w.ar&&w.m&&!haveW[w.lang+'|'+w.w]){ await DB.collection('words').add({lang:String(w.lang),w:String(w.w),n:String(w.n||''),ar:String(w.ar),m:String(w.m)}); haveW[w.lang+'|'+w.w]=1; nw++ }
+    }
+    amsg('تم الاسترجاع: '+nq+' سؤالاً و'+nw+' كلمة جديدة مع الإعدادات.',true);
+  }catch(e){amsg(errText(e))}
+}
+var flashT=null;
+function flash(text){
+  var f=$('flash'); if(!f) return;
+  f.textContent=String(text).slice(0,120); f.hidden=false;
+  clearTimeout(flashT); flashT=setTimeout(function(){f.hidden=true},3000);
+}
+function annForm(){
+  $('abody').innerHTML=
+   '<h3>رسالة تظهر على الشاشة</h3>'+
+   '<p class="sub">تظهر الكلمة كبيرة على شاشة كل من يفتح الموقع الآن، وتختفي بعد 3 ثوانٍ.</p>'+
+   '<label class="f2" for="anntext">الكلمة أو الجملة<input class="fld" type="text" id="anntext" maxlength="80" autocomplete="off"></label>'+
+   '<div><button type="button" class="pri" id="annsend">أرسل للشاشة</button></div>';
+  $('anntext').focus();
+}
+async function sendAnn(){
+  if(!guard()) return;
+  var t=($('anntext').value||'').trim();
+  if(!t){amsg('اكتب كلمة أولاً.'); return}
+  try{
+    await DB.doc('announce/live').set({text:t,id:Date.now()});
+    $('anntext').value='';
+    amsg('أُرسلت. ستظهر 3 ثوانٍ لمن يفتح الموقع الآن.',true);
+  }catch(e){amsg(errText(e))}
+}
+function adminLists(){
+  if(atab==='q'&&$('qlist')) qRows();
+  if(atab==='w'&&$('wlist')) wRows();
+}
+function adminClick(t){
+  var id=t.id;
+  if(id==='admopen'){ if(adminOn) adminView('set'); else adminGate(); return true }
+  if(id==='agate'){tryCode(); return true}
+  if(id==='aback'){home(); return true}
+  if(id==='aexit'){adminOn=false; home(); return true}
+  if(t.dataset.tab){adminView(t.dataset.tab); return true}
+  if(id==='asave'){saveSettings(); return true}
+  if(id==='areset'){try{localStorage.removeItem(BKEY); localStorage.removeItem(SKEY)}catch(e){} amsg('تم مسح نتائجك على هذا الجهاز.',true); return true}
+  if(id==='qadd'){addQ(); return true}
+  if(id==='annsend'){sendAnn(); return true}
+  if(id==='ctstart'){sendContest(false); return true}
+  if(id==='ctstop'){sendContest(true); return true}
+  if(id==='qbulkgo'){bulkQ(); return true}
+  if(id==='bakdl'){bakDownload(); return true}
+  if(id==='bakrestore'){bakRestore(); return true}
+  if(id==='qcancel'){qEdit=null; qForm(); return true}
+  if(id==='wadd'){addW(); return true}
+  if(t.dataset.qact){qAction(t.dataset.qact,t.dataset.k); return true}
+  if(t.dataset.wdel){ if(guard()) DB.doc('words/'+t.dataset.wdel).delete().then(function(){amsg('تم حذف الكلمة.',true)},function(e){amsg(errText(e))}); return true }
+  return false;
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target&&e.target.id==='acode'){e.preventDefault(); tryCode()}
+  if(e.key==='Enter'&&e.target&&e.target.id==='anntext'){e.preventDefault(); sendAnn()} });
+document.addEventListener('change',function(e){ if(e.target&&e.target.id==='qf') qRows() });
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button'); if(!t) return;
+  if(contestClick(t)) return;
+  if(adminClick(t)) return;
+  if(gameClick(t)) return;
+  if(t.dataset.cat){cat=t.dataset.cat; home(); return}
+  if(t.dataset.lang){learn(t.dataset.lang); return}
+  if(t.id==='lstart'){cat='لغة: '+curLang; start(); return}
+  if(t.id==='go'||t.id==='again'){start(); return}
+  if(t.id==='cats'){home(); return}
+  if(t.id==='cp'){copyShare(); return}
+  if(t.id==='nx'){next(); return}
+  if(t.classList.contains('opt')){pick(+t.dataset.k); return}
+});
+document.documentElement.lang='ar'; document.documentElement.dir='rtl';
+home();
+initData();
+</script>
+
+</body>
+</html>
